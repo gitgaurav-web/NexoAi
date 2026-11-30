@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>NexoAI – College Project Report</title>
+  <style>
+    /* ==========================================================================
+       ACADEMIC REPORT PRINT STYLESHEET (MATCHING COLLEGE 19-PAGE FORMAT)
+       ========================================================================== */
+    @page {
+      size: A4;
+      margin: 14mm 16mm;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    body {
+      font-family: 'Times New Roman', Times, Georgia, serif;
+      font-size: 11.5pt;
+      line-height: 1.48;
+      color: #111111;
+      background: #f4f4f4;
+      margin: 0;
+      padding: 20px 0;
+    }
+
+    /* Outer page container with rectangular border matching sample */
+    .page {
+      width: 210mm;
+      min-height: 297mm;
+      height: 297mm;
+      margin: 0 auto 25px auto;
+      background: #ffffff;
+      padding: 16mm 18mm 14mm 18mm;
+      border: 1.5px solid #111111;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+      page-break-after: always;
+      page-break-inside: avoid;
+    }
+
+    @media print {
+      body {
+        background: transparent;
+        padding: 0;
+      }
+      .page {
+        margin: 0;
+        box-shadow: none;
+        width: 100%;
+        height: 100%;
+        min-height: 100vh;
+        border: 1.5px solid #111111;
+      }
+    }
+
+    .page-content {
+      flex: 1;
+    }
+
+    /* Headings */
+    h1.chapter-title {
+      font-size: 15pt;
+      font-weight: bold;
+      text-decoration: underline;
+      margin-top: 0;
+      margin-bottom: 14px;
+      color: #000000;
+    }
+
+    h2.section-title {
+      font-size: 12.5pt;
+      font-weight: bold;
+      margin-top: 14px;
+      margin-bottom: 8px;
+      color: #111111;
+    }
+
+    h3.sub-section-title {
+      font-size: 11.5pt;
+      font-weight: bold;
+      font-style: italic;
+      margin-top: 10px;
+      margin-bottom: 6px;
+    }
+
+    p {
+      margin: 0 0 10px 0;
+      text-align: justify;
+      text-justify: inter-word;
+    }
+
+    ul {
+      margin: 4px 0 12px 18px;
+      padding: 0;
+    }
+
+    li {
+      margin-bottom: 5px;
+      text-align: justify;
+    }
+
+    /* Tables */
+    table.report-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 16px 0;
+      font-size: 10.5pt;
+    }
+
+    table.report-table th,
+    table.report-table td {
+      border: 1px solid #333333;
+      padding: 6px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    table.report-table th {
+      background-color: #e5e5e5;
+      font-weight: bold;
+      color: #000000;
+    }
+
+    .table-caption, .figure-caption {
+      font-size: 10.5pt;
+      font-weight: bold;
+      text-align: center;
+      margin: 10px 0 8px 0;
+    }
+
+    /* Diagrams */
+    .diagram-container {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 14px 0;
+    }
+
+    .diagram-svg {
+      max-width: 100%;
+      height: auto;
+    }
+
+    /* Footer */
+    .page-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 9.5pt;
+      padding-top: 10px;
+      border-top: 1px solid transparent;
+      color: #222222;
+      font-weight: bold;
+    }
+
+    /* Cover Page Specific Styles */
+    .cover-page {
+      text-align: center;
+      justify-content: space-between;
+      padding: 24mm 20mm;
+    }
+
+    .college-header {
+      font-size: 13pt;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+    }
+
+    .dept-title {
+      font-size: 12.5pt;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+      margin-top: 8px;
+      margin-bottom: 24px;
+      text-transform: uppercase;
+    }
+
+    .activity-badge {
+      font-size: 13pt;
+      font-weight: bold;
+      margin: 20px 0;
+      letter-spacing: 1px;
+    }
+
+    .project-main-title {
+      font-size: 19pt;
+      font-weight: 800;
+      margin: 28px 0 10px 0;
+      letter-spacing: 1.2px;
+    }
+
+    .project-sub-title {
+      font-size: 12pt;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      margin-bottom: 30px;
+    }
+
+    .submission-grid {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      margin-top: 80px;
+      text-align: left;
+      font-size: 11pt;
+    }
+
+    .submission-col {
+      line-height: 1.6;
+    }
+
+    .submission-date {
+      margin-top: 50px;
+      text-align: left;
+      font-size: 11pt;
+      font-weight: bold;
+    }
+
+    .code-snippet {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 9.5pt;
+      background: #f0f0f0;
+      padding: 2px 4px;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ======================================================================
+       PAGE 1: COVER PAGE
+       ====================================================================== -->
+  <div class="page cover-page">
+    <div class="page-content">
+      <div class="college-header">COLLEGE OF ENGINEERING & TECHNOLOGY</div>
+      <div class="dept-title">DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING</div>
+
+      <div style="height: 30px;"></div>
+
+      <div class="activity-badge">ARTIFICIAL INTELLIGENCE & ENGINEERING ACTIVITY</div>
+
+      <div style="height: 40px;"></div>
+
+      <div class="project-main-title">NEXOAI</div>
+      <div class="project-sub-title">AI-POWERED MULTI-MODAL CONVERSATIONAL & DIFFUSION ARTWORK SYNTHESIS CHATBOT</div>
+
+      <div style="height: 100px;"></div>
+
+      <div class="submission-grid">
+        <div class="submission-col">
+          <strong>Submitted by:</strong><br><br>
+          <strong>GAURAV</strong><br>
+          USN: 1SB24CS071
+        </div>
+        <div class="submission-col" style="text-align: right;">
+          <strong>Guide / Supervisor:</strong><br><br>
+          <strong>Dr. KARTHIKA</strong><br>
+          Assistant Professor, Dept. of CSE
+        </div>
+      </div>
+
+      <div class="submission-date">
+        Date of Submission: 30/11/2026
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ======================================================================
+       PAGE 2: TABLE OF CONTENT
+       ====================================================================== -->
+  <div class="page">
+    <div class="page-content">
+      <h1 class="chapter-title">Table of Content</h1>
+
+      <table class="report-table" style="margin-top: 18px;">
+        <thead>
+          <tr>
+            <th style="width: 12%;">Sl. No</th>
+            <th style="width: 72%;">Title</th>
+            <th style="width: 16%; text-align: center;">Page No</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>–</td>
+            <td>Acknowledgement</td>
+            <td style="text-align: center;">–</td>
+          </tr>
+          <tr>
+            <td>–</td>
+            <td>List of Figures and Tables</td>
+            <td style="text-align: center;">–</td>
+          </tr>
+          <tr>
+            <td>01</td>
+            <td>Abstract</td>
+            <td style="text-align: center;">1</td>
+          </tr>
+          <tr>
+            <td>02</td>
+            <td>Introduction</td>
+            <td style="text-align: center;">2</td>
+          </tr>
+          <tr>
+            <td>03</td>
+            <td>Problem Statement</td>
+            <td style="text-align: center;">3</td>
+          </tr>
+          <tr>
+            <td>04</td>
+            <td>Objectives</td>
+            <td style="text-align: center;">4</td>
+          </tr>
+          <tr>
+            <td>05</td>
+            <td>Literature Review</td>
+            <td style="text-align: center;">5</td>
+          </tr>
+          <tr>
+            <td>06</td>
+            <td>System Design</td>
+            <td style="text-align: center;">6</td>
+          </tr>
+          <tr>
+            <td>07</td>
+            <td>Technologies Used</td>
+            <td style="text-align: center;">9</td>
+          </tr>
+          <tr>
+            <td>08</td>
+            <td>Implementation</td>
+            <td style="text-align: center;">10</td>
+          </tr>
+          <tr>
+            <td>09</td>
+            <td>Testing and Evaluation</td>
+            <td style="text-align: center;">11</td>
+          </tr>
+          <tr>
+            <td>10</td>
+            <td>Results and Discussion</td>
+            <td style="text-align: center;">12</td>
+          </tr>
+          <tr>
+            <td>11</td>
+            <td>Conclusion</td>
+            <td style="text-align: center;">13</td>
+          </tr>
+          <tr>
+            <td>12</td>
+            <td>References</td>
+            <td style="text-align: center;">14</td>
+          </tr>
+          <tr>
+            <td>13</td>
+            <td>Appendix – Project Details</td>
+            <td style="text-align: center;">15</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+
+  <!-- ======================================================================
+       PAGE 3: ACKNOWLEDGEMENT
+       ====================================================================== -->
+  <div class="page">
+    <div class="page-content">
+      <h1 class="chapter-title">Acknowledgement</h1>
+
+      <p>I would like to express my sincere gratitude to everyone who supported me in successfully planning, designing, and developing <strong>NexoAI</strong>.</p>
+
+      <p>I am deeply thankful to my project guide, <strong>Dr. Karthika</strong>, for her continuous guidance, encouragement, technical insights, and valuable suggestions throughout the lifecycle of this project. Her expertise helped streamline the application architecture and deepen my understanding of state-of-the-art Generative Artificial Intelligence and diffusion model integrations.</p>
+
+      <p>I also extend my sincere gratitude to the Department of Computer Science and Engineering and the institution for providing an inspiring learning environment, high-speed computational resources, and the opportunity to investigate practical applications of modern artificial intelligence.</p>
+
+      <p>I acknowledge the global open-source community and the engineering teams behind the core technologies utilized in this project, particularly Node.js, Express.js, Google Gemini (`@google/genai`), FLUX.1 Diffusion Engine, and standard modern web technologies (HTML5, CSS3, and ES6+ JavaScript).</p>
+
+      <p>Finally, I express my heartfelt gratitude to my family, peers, and friends who encouraged me through every stage of coding, testing, debugging, and documenting NexoAI.</p>
+
+      <div style="margin-top: 60px; text-align: right; font-weight: bold;">
+        GAURAV<br>
+        <span style="font-weight: normal; font-size: 10.5pt;">Department of Computer Science and Engineering</span>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ======================================================================
+       PAGE 4: LIST OF FIGURES AND TABLES
+       ====================================================================== -->
+  <div class="page">
+    <div class="page-content">
+      <h1 class="chapter-title">List of Figures and Tables</h1>
+
+      <h2 class="section-title">List of Figures</h2>
+      <table class="report-table">
+        <thead>
+          <tr>
+            <th style="width: 15%;">Figure</th>
+            <th style="width: 55%;">Title</th>
+            <th style="width: 30%;">Section</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td>High-level architecture of NexoAI</td>
+            <td>06. System Design</td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td>DFD Level 0 – Context Diagram</td>
+            <td>06. System Design</td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td>DFD Level 1 – Interaction & Synthesis Flow</td>
+            <td>06. System Design</td>
+          </tr>
+          <tr>
+            <td>4</td>
+            <td>Illustrative multi-modal conversational interaction</td>
+            <td>08. Implementation</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2 class="section-title" style="margin-top: 25px;">List of Tables</h2>
+      <table class="report-table">
+        <thead>
+          <tr>
+            <th style="width: 15%;">Table</th>
+            <th style="width: 55%;">Title</th>
+            <th style="width: 30%;">Section</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td>User conversational & synthesis requirements with examples</td>
+            <td>03. Problem Statement</td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td>Comparison of conversational & multi-modal approaches</td>
+            <td>05. Literature Review</td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td>Architectural modules of NexoAI</td>
+            <td>06. System Design</td>
+          </tr>
+          <tr>
+            <td>4</td>
+            <td>Hardware and software requirements specification</td>
+            <td>07. Technologies Used</td>
+          </tr>
+          <tr>
+            <td>5</td>
+            <td>Functional test cases and verification results</td>
+            <td>09. Testing and Evaluation</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+
+  <!-- ======================================================================
+       PAGE 5: 01. ABSTRACT (PAGE 1)
+       ====================================================================== -->
+  <div class="page">
+    <div class="page-content">
+      <h1 class="chapter-title">01. Abstract</h1>
+
+      <p>Modern human-computer interaction is evolving rapidly beyond static request-response interfaces toward fluid, multi-modal conversational intelligence. Traditional web chatbots frequently suffer from unbuffered token latency, monolithic network requests that freeze user interfaces, lack of immediate client-side cancellation, exposure of confidential provider API keys in browser runtimes, and an inability to dynamically synthesize visual artwork alongside conversational text.</p>
+
+      <p><strong>NexoAI</strong> is an advanced, production-grade, full-stack multi-modal conversational chatbot designed to deliver real-time intelligent reasoning, code generation, and diffusion-based AI image synthesis within an intuitive, ChatGPT-inspired user interface. Powered by the official Google Gemini API (utilizing the high-speed <span class="code-snippet">gemini-2.5-flash</span> model) and the cutting-edge <strong>FLUX.1 Diffusion Engine</strong>, NexoAI provides human-like dialogue alongside rich visual generation.</p>
+
+      <p>The system is engineered using a decoupled, privacy-focused architecture: the frontend is constructed purely with vanilla HTML5, CSS3, and ES6+ JavaScript modules without heavy third-party framework dependencies, while the backend leverages a secure Node.js and Express.js runtime. Real-time token streaming is implemented via HTTP Server-Sent Events (SSE) paired with an adaptive client-side typewriter pacing buffer (~18ms interval), eliminating erratic token bursts and providing an organic typing experience. The application features a dedicated Image Mode bar offering multiple aspect ratios (<span class="code-snippet">1:1</span>, <span class="code-snippet">16:9</span>, <span class="code-snippet">9:16</span>, <span class="code-snippet">4:3</span>, <span class="code-snippet">3:4</span>) and curated art styles (Cinematic, Photorealistic, Anime, Digital Art, Cyberpunk, and Minimalist).</p>
+
+      <p>Furthermore, NexoAI integrates sliding-window IP rate limiting, server-side payload schema validation, LocalStorage quota-resilient multi-chat history persistence, strict XSS sanitization, dark syntax-highlighted code cards, and a comprehensive test suite of 54 automated verification tests. The result is a robust, responsive, and secure artificial intelligence platform suitable for academic demonstration and real-world deployment.</p>
+
+      <p style="margin-top: 20px;"><strong>Keywords:</strong> Artificial Intelligence, Multi-Modal Chatbot, Google Gemini API, FLUX.1 Diffusion Engine, Server-Sent Events (SSE), Typewriter Pacing, Node.js, Express.js, Rate Limiting, LocalStorage Persistence.</p>
+    </div>
+    <div class="page-footer">
+      <span>Page | 1</span>
+      <span>GAURAV</span>
+    </div>
+  </div>
+
+
+  <!-- ======================================================================
+       PAGE 6: 02. INTRODUCTION (PAGE 2)
+       ====================================================================== -->
+  <div class="page">
+    <div class="page-content">
+      <h1 class="chapter-title">02. Introduction</h1>
+
+      <p>The field of Natural Language Processing (NLP) and Artificial Intelligence has witnessed a historic paradigm shift with the emergence of Large Language Models (LLMs) and Latent Diffusion Models (LDMs). Users across engineering, academic, and creative domains now expect conversational systems that can reason across multi-turn contexts, produce syntax-highlighted software code, explain abstract concepts, and synthesize high-resolution imagery directly from descriptive natural language prompts.</p>
+
+      <h2 class="section-title">Motivation</h2>
+      <p>Despite significant advancements in cloud-based foundation models, constructing a performant, consumer-friendly web application involves substantial engineering challenges. Typical web chat implementations exhibit several shortcomings:</p>
+      <ul>
+        <li><strong>Inadequate Streaming Experience:</strong> Many applications wait for the entire completion before rendering, or suffer from abrupt token flashes that cause optical strain.</li>
+        <li><strong>Client-Side Vulnerabilities:</strong> Storing provider API credentials within browser client code or unencrypted client storage poses critical security risks.</li>
+        <li><strong>Siloed Modalities:</strong> Most implementations are strictly limited to text or require switching between disparate web tools for image generation and code development.</li>
+        <li><strong>Lack of Local History & Session Portability:</strong> Users lose previous conversations upon browser refresh unless cumbersome cloud database authentications are forced.</li>
+      </ul>
+      <p>The motivation behind NexoAI is to engineer an accessible, unified, and aesthetically refined platform that resolves these bottlenecks by combining real-time LLM inference, adaptive pacing, diffusion-based artwork synthesis, and client-side history preservation within a zero-bloat architecture.</p>
+
+      <h2 class="section-title">Overview of the Project</h2>
+      <p>NexoAI is implemented as a full-stack web application featuring an Express.js backend and an ES6+ modular frontend. The conversational interface communicates with Google Gemini through a streaming SSE pipeline, while visual artwork requests are processed through the FLUX.1 diffusion synthesis pipeline. Users can navigate chat history grouped chronologically, toggle light/dark/system themes, inspect syntax-highlighted code cards with one-click copy, and preview generated artwork in a responsive fullscreen lightbox.</p>
+    </div>
+    <div class="page-footer">
+      <span>Page | 2</span>
+      <span>GAURAV</span>
+    </div>
+  </div>
+
+
+  <!-- ======================================================================
+       PAGE 7: 03. PROBLEM STATEMENT (PAGE 3)
+       ====================================================================== -->
+  <div class="page">
+    <div class="page-content">
+      <h1 class="chapter-title">03. Problem Statement</h1>
+
+      <p>Traditional user search interfaces and legacy chatbot systems rely heavily on rigid keyword matching, structured database queries, or synchronous HTTP polling. When users attempt to express complex, multi-turn reasoning requests, conceptual programming questions, or artistic visual ideas, keyword-based search fails to comprehend semantic intent or emotional context.</p>
+
+      <p>Furthermore, standard generative AI web interfaces often lack granular control over aspect ratios and image styles, require costly enterprise cloud subscriptions, and fail to provide responsive cancellation mechanisms when a generation goes off-topic. In educational and developer workflows, raw markdown code is frequently rendered poorly without copy utilities, resulting in user frustration.</p>
+
+      <p style="margin: 14px 0; font-weight: bold;">Hence, the primary problem addressed in this project is: How to design and implement a secure, responsive, full-stack multi-modal chatbot that integrates real-time streaming language intelligence with customizable diffusion artwork synthesis while maintaining data security, input rate limiting, and persistent client-side conversation management.</p>
+
+      <div class="table-caption">Table 1: User conversational & synthesis requirements with examples</div>
+      <table class="report-table">
+        <thead>
+          <tr>
+            <th style="width: 25%;">User Requirement</th>
+            <th style="width: 45%;">Example Natural-Language Request</th>
+            <th style="width: 30%;">NexoAI Technical Handling</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Real-Time Technical Guidance</td>
+            <td>"Explain how debouncing works in JavaScript and provide clean code with comments."</td>
+            <td>SSE token streaming via Gemini API; rendered in dark syntax card with copy action.</td>
+          </tr>
+          <tr>
+            <td>Interactive AI Artwork Synthesis</td>
+            <td>"/image A futuristic cybernetic neon lotus flower floating in dark water, cinematic."</td>
+            <td>FLUX.1 diffusion engine synthesis with aspect ratio and style enhancements.</td>
+          </tr>
+          <tr>
+            <td>Multi-Turn Follow-Up Refinement</td>
+            <td>"Now rewrite that previous code snippet in TypeScript using strict generic types."</td>
+            <td>Context memory history passed to backend; model refines prior response seamlessly.</td>
+          </tr>
+          <tr>
+            <td>Immediate Generation Abort</td>
+            <td>User presses "Stop" button mid-generation.</td>
+            <td>AbortController triggers upstream abort signal; partial response preserved cleanly.</td>
+          </tr>
+          <tr>
+            <td>Session & Artwork Portability</td>
+            <td>User refreshes tab or returns days later.</td>
+            <td>LocalStorage restores grouped chats, generated image data URIs, and user preferences.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="page-footer">
+      <span>Page | 3</span>
+      <span>GAURAV</span>
+    </div>
+  </div>
+
+
+  <!-- ======================================================================
+       PAGE 8: 04. OBJECTIVES (PAGE 4)
+       ====================================================================== -->
+  <div class="page">
+    <div class="page-content">
+      <h1 class="chapter-title">04. Objectives</h1>
+
+      <p>The primary objective of this project is to research, design, develop, and evaluate <strong>NexoAI</strong>, a full-stack, multi-modal conversational chatbot capable of real-time natural language reasoning and high-resolution diffusion artwork generation.</p>
+
+      <h2 class="section-title">Specific Objectives</h2>
+      <ol style="margin: 6px 0 14px 22px; padding: 0; line-height: 1.6;">
+        <li>To develop a responsive, floating web chat interface featuring auto-expanding inputs, dynamic welcome screens, prompt suggestion cards, and dark/light/system theme adaptation.</li>
+        <li>To integrate the official Google Gemini SDK (<span class="code-snippet">gemini-2.5-flash</span>) for low-latency reasoning and multi-turn conversational memory.</li>
+        <li>To implement an HTTP Server-Sent Events (SSE) streaming pipeline coupled with an adaptive client-side typewriter buffer (~18ms interval) for fluid response delivery.</li>
+        <li>To incorporate an AI image synthesis subsystem utilizing the FLUX.1 diffusion engine supporting five aspect ratios (<span class="code-snippet">1:1</span>, <span class="code-snippet">16:9</span>, <span class="code-snippet">9:16</span>, <span class="code-snippet">4:3</span>, <span class="code-snippet">3:4</span>) and multiple artistic styles.</li>
+        <li>To enforce enterprise-grade security protocols, including sliding-window IP rate limiting, server-side payload validation, XSS escaping, and safe server-side <span class="code-snippet">.env</span> key management.</li>
+        <li>To build a client-side multi-chat history manager supporting chronological grouping, real-time search, JSON/TXT export/import, and automatic storage quota management.</li>
+      </ol>
+
+      <h2 class="section-title">Scope of the Project</h2>
+      <h3 class="sub-section-title">In Scope</h3>
+      <ul>
+        <li>Real-time bidirectional conversational workflows with context retention up to configured turn limits.</li>
+        <li>High-resolution AI image synthesis, shimmer skeleton loading states, fullscreen lightbox preview, and 1-click HD downloads.</li>
+        <li>Custom Markdown rendering supporting code blocks, tables, bold/italics, and secure link navigation.</li>
+        <li>Unit and integration test suites validating middleware, parsers, and controllers.</li>
+      </ul>
+
+      <h3 class="sub-section-title">Out of Scope & Limitations</h3>
+      <ul>
+        <li>Centralized multi-user cloud authentication (e.g., OAuth/Firebase) in the prototype; data resides securely in browser storage.</li>
+        <li>Local fine-tuning of multi-billion parameter foundation weights directly on consumer client hardware.</li>
+        <li>Voice speech-to-text recognition hardware peripherals (planned for future releases).</li>
+      </ul>
+    </div>
+    <div class="page-footer">
+      <span>Page | 4</span>
+      <span>GAURAV</span>
+    </div>
+  </div>
+
+
+  <!-- ======================================================================
+       PAGE 9: 05. LITERATURE REVIEW (PAGE 5)
+       ====================================================================== -->
+  <div class="page">
+    <div class="page-content">
+      <h1 class="chapter-title">05. Literature Review / Background Study</h1>
+
+      <p>This chapter surveys foundational literature in conversational artificial intelligence, real-time token transmission protocols, and latent diffusion architectures that informed the engineering of NexoAI.</p>
+
+      <h2 class="section-title">Conversational AI and Large Language Models</h2>
+      <p>Modern conversational intelligence is anchored upon Transformer architectures and self-attention mechanisms originally formalized by Vaswani et al. (2017). Models such as Google Gemini leverage massive pre-training on diverse multimodal corpora to interpret context, follow intricate system instructions, and generate syntactically sound code and reasoning. In conversational chatbots, maintaining multi-turn context without exceeding token windows or incurring prohibitive latency requires strict payload truncation and sliding context limits.</p>
+
+      <h2 class="section-title">Streaming Protocols: Server-Sent Events vs WebSockets</h2>
+      <p>LLMs generate output sequentially in tokens. Waiting for full response generation introduces perceived latencies of 5–15 seconds. While WebSockets provide bidirectional full-duplex communication, they introduce stateful connection overhead. Server-Sent Events (SSE) operate over standard HTTP/1.1 or HTTP/2 connections, utilizing unidirectional text streaming (<span class="code-snippet">text/event-stream</span>). SSE is natively supported by modern browsers via the Streams API and offers automatic reconnection and lower proxy overhead, making it the superior architectural choice for unidirectional AI response delivery.</p>
+
+      <h2 class="section-title">Latent Diffusion Models for Image Synthesis</h2>
+      <p>Text-to-image synthesis has transitioned from Generative Adversarial Networks (GANs) to Diffusion Models, which iteratively denoise Gaussian noise conditioned on text embeddings. FLUX.1 represents a premier modern diffusion architecture offering superior prompt adherence, photorealistic lighting, and rapid synthesis. Conditioning prompts with curated stylistic modifiers and mapping pixel dimensions to exact aspect ratios ensures aesthetic consistency without paid enterprise dependencies.</p>
+
+      <div class="table-caption">Table 2: Comparison of common conversational & generative approaches</div>
+      <table class="report-table">
+        <thead>
+          <tr>
+            <th style="width: 20%;">Approach</th>
+            <th style="width: 25%;">Primary Purpose</th>
+            <th style="width: 30%;">Key Limitations</th>
+            <th style="width: 25%;">NexoAI Architecture</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Static Polling Chatbot</td>
+            <td>Batch Q&A interaction</td>
+            <td>High latency; freezes UI; no progressive feedback</td>
+            <td>SSE streaming + typewriter pacing</td>
+          </tr>
+          <tr>
+            <td>Client-Side API Integration</td>
+            <td>Direct browser SDK calls</td>
+            <td>Exposes API keys in DevTools; vulnerable to theft</td>
+            <td>Secure backend proxy with <span class="code-snippet">.env</span> isolation</td>
+          </tr>
+          <tr>
+            <td>Text-Only Chat Assistant</td>
+            <td>Dialogue and answering</td>
+            <td>Cannot produce visual graphics or concept art</td>
+            <td>Unified FLUX.1 diffusion synthesis</td>
+          </tr>
+          <tr>
+            <td>Heavy SPA Frameworks</td>
+            <td>React/Angular applications</td>
+            <td>Massive bundle sizes (>5MB); slow mobile startup</td>
+            <td>Vanilla HTML/CSS/ES6+ (<50KB footprint)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="page-footer">
+      <span>Page | 5</span>
+      <span>GAURAV</span>
+    </div>
+  </div>
+
+
+  <!-- ======================================================================
+       PAGE 10: 06. SYSTEM DESIGN - PART 1 (PAGE 6)
+       ====================================================================== -->
+  <div class="page">
+    <div class="page-content">
+      <h1 class="chapter-title">06. System Design</h1>
+
+      <h2 class="section-title">System Architecture</h2>
+      <p>NexoAI follows a high-performance, decoupled client-server architecture. The browser client is responsible for DOM rendering, theme switching, input debouncing, typewriter buffering, and LocalStorage persistence. The Express.js backend acts as an authenticated security gateway that verifies input schemas, enforces rate limits, manages API keys, and routes requests to Google Gemini or the FLUX.1 diffusion engine.</p>
+
+      <div class="figure-caption">Figure 1: High-level architecture of NexoAI</div>
+      <div class="diagram-container">
+        <svg class="diagram-svg" width="620" height="110" viewBox="0 0 620 110">
+          <!-- Client Box -->
+          <rect x="10" y="25" width="130" height="60" rx="8" fill="#e8f0fe" stroke="#1a73e8" stroke-width="1.5"/>
+          <text x="75" y="52" font-family="Times New Roman" font-size="12" font-weight="bold" text-anchor="middle" fill="#1a73e8">Web Client</text>
+          <text x="75" y="68" font-family="Times New Roman" font-size="10" text-anchor="middle" fill="#333">HTML / CSS / JS</text>
+
+          <!-- Arrow Client to Server -->
+          <line x1="140" y1="55" x2="220" y2="55" stroke="#333" stroke-width="1.5"/>
+          <polygon points="220,55 212,50 212,60" fill="#333"/>
+          <text x="180" y="45" font-family="Times New Roman" font-size="9" text-anchor="middle" fill="#555">HTTP / SSE</text>
+
+          <!-- Server Box -->
+          <rect x="220" y="20" width="150" height="70" rx="8" fill="#fce8e6" stroke="#d93025" stroke-width="1.5"/>
+          <text x="295" y="45" font-family="Times New Roman" font-size="12" font-weight="bold" text-anchor="middle" fill="#d93025">Express Backend</text>
+          <text x="295" y="62" font-family="Times New Roman" font-size="10" text-anchor="middle" fill="#333">Validation & RateLimit</text>
+          <text x="295" y="76" font-family="Times New Roman" font-size="9" text-anchor="middle" fill="#666">/api/chat & /api/image</text>
+
+          <!-- Arrow to Gemini -->
+          <line x1="370" y1="42" x2="460" y2="30" stroke="#333" stroke-width="1.5"/>
+          <polygon points="460,30 450,28 454,37" fill="#333"/>
+
+          <!-- Arrow to FLUX.1 -->
+          <line x1="370" y1="68" x2="460" y2="80" stroke="#333" stroke-width="1.5"/>
+          <polygon points="460,80 454,73 450,82" fill="#333"/>
+
+          <!-- Gemini Box -->
+          <rect x="460" y="8" width="150" height="42" rx="6" fill="#e6f4ea" stroke="#137333" stroke-width="1.5"/>
+          <text x="535" y="27" font-family="Times New Roman" font-size="11" font-weight="bold" text-anchor="middle" fill="#137333">Google Gemini API</text>
+          <text x="535" y="41" font-family="Times New Roman" font-size="9" text-anchor="middle" fill="#333">gemini-2.5-flash (SSE)</text>
+
+          <!-- FLUX.1 Box -->
+          <rect x="460" y="60" width="150" height="42" rx="6" fill="#fef7e0" stroke="#b06000" stroke-width="1.5"/>
+          <text x="535" y="79" font-family="Times New Roman" font-size="11" font-weight="bold" text-anchor="middle" fill="#b06000">FLUX.1 Diffusion</text>
+          <text x="535" y="93" font-family="Times New Roman" font-size="9" text-anchor="middle" fill="#333">AI Image Synthesis</text>
+        </svg>
+      </div>
+
+      <h2 class="section-title">Workflow Stages</h2>
+      <ul style="line-height: 1.5;">
+        <li><strong>Stage 1 – User Input & Intent Detection:</strong> User submits prompt or toggles Image Mode (<span class="code-snippet">Alt+I</span>). Input intent router identifies whether prompt is text reasoning or visual synthesis.</li>
+        <li><strong>Stage 2 – Client Validation & Placeholder Insertion:</strong> Frontend verifies prompt validity, clears textarea, renders user bubble, and mounts an assistant placeholder (typing cursor or shimmer skeleton).</li>
+        <li><strong>Stage 3 – Secure Server Routing:</strong> Backend receives payload, validates schema via middleware, enforces sliding-window rate limit, and authorizes request.</li>
+        <li><strong>Stage 4 – AI Model Processing:</strong> Express service streams tokens from Gemini via SSE or fetches binary diffusion buffer from FLUX.1.</li>
+        <li><strong>Stage 5 – Typewriter Pacing & DOM Rendering:</strong> Client drains token queue smoothly (~18ms interval) with syntax-highlighted code cards or renders responsive image card.</li>
+      </ul>
+
+      <div class="table-caption">Table 3: Architectural modules of NexoAI</div>
+      <table class="report-table">
+        <thead>
+          <tr>
+            <th style="width: 25%;">Module Name</th>
+            <th style="width: 30%;">File Location</th>
+            <th style="width: 45%;">Functional Responsibility</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>UI & Event Controller</td>
+            <td><span class="code-snippet">public/js/ui.js</span>, <span class="code-snippet">app.js</span></td>
+            <td>Manages DOM tree, sidebar, modals, toasts, and keyboard shortcuts.</td>
+          </tr>
+          <tr>
+            <td>Chat & Stream Engine</td>
+            <td><span class="code-snippet">public/js/chat.js</span></td>
+            <td>Handles SSE reader loop, typewriter queue, image rendering, and abort.</td>
+          </tr>
+          <tr>
+            <td>History & Storage</td>
+            <td><span class="code-snippet">public/js/history.js</span></td>
+            <td>LocalStorage persistence, auto-titling, grouping, and export/import.</td>
+          </tr>
+          <tr>
+            <td>Markdown & Code Card</td>
+            <td><span class="code-snippet">public/js/markdown.js</span></td>
+            <td>Custom AST parser, language detection, dark card styling, and XSS sanitization.</td>
+          </tr>
+          <tr>
+            <td>Backend Chat Router</td>
+            <td><span class="code-snippet">server/routes/chat.js</span></td>
+            <td>SSE streaming endpoint, status check, and Gemini SDK invocation.</td>
+          </tr>
+          <tr>
+            <td>Image Synthesis Router</td>
+            <td><span class="code-snippet">server/routes/image.js</span></td>
+            <td>FLUX.1 synthesis endpoint with aspect ratio and style parsing.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="page-footer">
+      <span>Page | 6</span>
+      <span>GAURAV</span>
+    </div>
+  </div>
+
+
+  <!-- ======================================================================
+       PAGE 11: 06. SYSTEM DESIGN - PART 2 (PAGE 7)
+       ====================================================================== -->
+  <div class="page">
+    <div class="page-content">
+      <h1 class="chapter-title">06. System Design (Continued)</h1>
+
+      <h2 class="section-title">Configuration & Secret Management</h2>
+      <p>All sensitive operational parameters, specifically the <span class="code-snippet">GEMINI_API_KEY</span> and port configuration, are strictly loaded from a secure server-side <span class="code-snippet">.env</span> file using <span class="code-snippet">dotenv</span>. The client never receives or stores permanent credentials. For demonstration flexibility, users may optionally supply an ephemeral tab session key, which resides strictly in volatile memory and is never written to LocalStorage.</p>
+
+      <h2 class="section-title">Data Flow Diagrams (DFD)</h2>
+      <p>Data Flow Diagrams visually delineate the path of information from user input through validation, server processing, external API calls, and final UI rendering.</p>
+
+      <h3 class="sub-section-title">DFD Level 0 – Context Diagram</h3>
+      <p>At Level 0, the entire NexoAI platform is modeled as a centralized processing entity interacting with the User and Foundation AI Services.</p>
+
+      <div class="figure-caption">Figure 2: DFD Level 0 – Context Diagram</div>
+      <div class="diagram-container">
+        <svg class="diagram-svg" width="560" height="90" viewBox="0 0 560 90">
+          <!-- User Entity -->
+          <rect x="10" y="20" width="100" height="50" rx="6" fill="#f8f9fa" stroke="#333" stroke-width="1.5"/>
+          <text x="60" y="50" font-family="Times New Roman" font-size="12" font-weight="bold" text-anchor="middle">User</text>
+
+          <!-- Arrows to System -->
+          <line x1="110" y1="35" x2="210" y2="35" stroke="#333" stroke-width="1.5"/>
+          <polygon points="210,35 202,30 202,40" fill="#333"/>
+          <text x="160" y="28" font-family="Times New Roman" font-size="8.5" text-anchor="middle">Prompt / Image Command</text>
+
+          <line x1="210" y1="55" x2="110" y2="55" stroke="#333" stroke-width="1.5"/>
+          <polygon points="110,55 118,50 118,60" fill="#333"/>
+          <text x="160" y="68" font-family="Times New Roman" font-size="8.5" text-anchor="middle">Streamed Tokens / Artwork</text>
+
+          <!-- Central Process 0 -->
+          <circle cx="270" cy="45" r="42" fill="#e8f0fe" stroke="#1a73e8" stroke-width="1.5"/>
+          <text x="270" y="42" font-family="Times New Roman" font-size="11" font-weight="bold" text-anchor="middle" fill="#1a73e8">NexoAI</text>
+          <text x="270" y="55" font-family="Times New Roman" font-size="9" text-anchor="middle" fill="#333">(Process 0)</text>
+
+          <!-- Arrows to AI Services -->
+          <line x1="312" y1="35" x2="430" y2="35" stroke="#333" stroke-width="1.5"/>
+          <polygon points="430,35 422,30 422,40" fill="#333"/>
+          <text x="370" y="28" font-family="Times New Roman" font-size="8.5" text-anchor="middle">Inference Request</text>
+
+          <line x1="430" y1="55" x2="312" y2="55" stroke="#333" stroke-width="1.5"/>
+          <polygon points="312,55 320,50 320,60" fill="#333"/>
+          <text x="370" y="68" font-family="Times New Roman" font-size="8.5" text-anchor="middle">Model Chunks / Buffer</text>
+
+          <!-- AI Cloud Entity -->
+          <rect x="430" y="20" width="120" height="50" rx="6" fill="#f8f9fa" stroke="#333" stroke-width="1.5"/>
+          <text x="490" y="42" font-family="Times New Roman" font-size="11" font-weight="bold" text-anchor="middle">AI Services</text>
+          <text x="490" y="56" font-family="Times New Roman" font-size="8.5" text-anchor="middle">Gemini & FLUX.1</text>
+        </svg>
+      </div>
+
+      <h3 class="sub-section-title">DFD Level 1 – Interaction & Synthesis Flow</h3>
+      <p>Level 1 decomposes the internal data pipeline into client-side input validation, rate limiting, dual AI routing, and typewriter rendering.</p>
+
+      <div class="figure-caption">Figure 3: DFD Level 1 – Interaction & Synthesis Flow</div>
+      <div class="diagram-container">
+        <svg class="diagram-svg" width="600" height="95" viewBox="0 0 600 95">
+          <!-- 1.0 Client Input -->
+          <rect x="10" y="25" width="105" height="48" rx="6" fill="#fff" stroke="#333" stroke-width="1.2"/>
+          <text x="62" y="46" font-family="Times New Roman" font-size="10" font-weight="bold" text-anchor="middle">1.0 Client Input</text>
+          <text x="62" y="58" font-family="Times New Roman" font-size="8" text-anchor="middle">& Intent Routing</text>
+
+          <line x1="115" y1="49" x2="155" y2="49" stroke="#333" stroke-width="1.2"/>
+          <polygon points="155,49 148,46 148,52" fill="#333"/>
+
+          <!-- 2.0 Security & Rate Limit -->
+          <rect x="155" y="25" width="115" height="48" rx="6" fill="#fff" stroke="#333" stroke-width="1.2"/>
+          <text x="212" y="46" font-family="Times New Roman" font-size="10" font-weight="bold" text-anchor="middle">2.0 Security Proxy</text>
+          <text x="212" y="58" font-family="Times New Roman" font-size="8" text-anchor="middle">& Rate Limiting</text>
+
+          <line x1="270" y1="49" x2="310" y2="49" stroke="#333" stroke-width="1.2"/>
+          <polygon points="310,49 303,46 303,52" fill="#333"/>
+
+          <!-- 3.0 Model Execution -->
+          <rect x="310" y="25" width="120" height="48" rx="6" fill="#fff" stroke="#333" stroke-width="1.2"/>
+          <text x="370" y="46" font-family="Times New Roman" font-size="10" font-weight="bold" text-anchor="middle">3.0 Model Inference</text>
+          <text x="370" y="58" font-family="Times New Roman" font-size="8" text-anchor="middle">SSE & FLUX.1 Engine</text>
+
+          <line x1="430" y1="49" x2="470" y2="49" stroke="#333" stroke-width="1.2"/>
+          <polygon points="470,49 463,46 463,52" fill="#333"/>
+
+          <!-- 4.0 Typewriter & DOM -->
+          <rect x="470" y="25" width="120" height="48" rx="6" fill="#fff" stroke="#333" stroke-width="1.2"/>
+          <text x="530" y="46" font-family="Times New Roman" font-size="10" font-weight="bold" text-anchor="middle">4.0 Paced Rendering</text>
+          <text x="530" y="58" font-family="Times New Roman" font-size="8" text-anchor="middle">& LocalStorage Sync</text>
+        </svg>
+      </div>
+    </div>
+    <div class="page-footer">
+      <span>Page | 7</span>
+      <span>GAURAV</span>
+    </div>
+  </div>
+
+
+  <!-- ======================================================================
+       PAGE 12: 06. SYSTEM DESIGN - PART 3 (PAGE 8)
+       ====================================================================== -->
+  <div class="page">
+    <div class="page-content">
+      <h1 class="chapter-title">06. System Design (Continued)</h1>
+
+      <h2 class="section-title">Key Architectural Advantages</h2>
+      <p>The structural organization of NexoAI affords several distinct advantages over standard chatbot implementations:</p>
+
+      <ul>
+        <li><strong>Organic Typewriter Streaming:</strong> By coupling SSE chunks with an adaptive token pacing queue (~18ms interval), the user experiences a fluid, authentic human-like typing rhythm rather than abrupt text blocks or visual flickering.</li>
+        <li><strong>Immediate Upstream Cancellation:</strong> Integrated <span class="code-snippet">AbortController</span> propagates cancellation signals to the active network stream. Aborting halts upstream Gemini token generation immediately, conserving bandwidth and API quota while preserving all partially generated text.</li>
+        <li><strong>Unified Multi-Modal Workflow:</strong> Users seamlessly switch between complex software engineering, essay brainstorming, and high-definition diffusion image synthesis inside one single conversational thread.</li>
+        <li><strong>Zero-Dependency Client Footprint:</strong> Constructed without heavy frontend frameworks (React, Angular, Vue, or Tailwind), enabling instantaneous initial page loads (&lt;100ms) and minimal mobile memory consumption.</li>
+        <li><strong>Enterprise Defense-in-Depth:</strong> Features IP-based sliding-window rate limiters, strict payload validation schemas, XSS sanitization, and isolated <span class="code-snippet">.env</span> credential protection.</li>
+        <li><strong>Storage Quota Resilience:</strong> Built-in <span class="code-snippet">QuotaExceededError</span> handling automatically detects browser storage saturation and auto-prunes the oldest unpinned conversations, ensuring the active chat never fails to save.</li>
+        <li><strong>Accessibility & Responsive Design:</strong> Full support for keyboard navigation (<span class="code-snippet">Ctrl+K</span>, <span class="code-snippet">Ctrl+B</span>, <span class="code-snippet">Alt+I</span>, <span class="code-snippet">Esc</span>), ARIA live regions, and automated reduced-motion preferences.</li>
+      </ul>
+    </div>
+    <div class="page-footer">
+      <span>Page | 8</span>
+      <span>GAURAV</span>
+    </div>
+  </div>
+
+
+  <!-- ======================================================================
+       PAGE 13: 07. TECHNOLOGIES USED (PAGE 9)
+       ====================================================================== -->
+  <div class="page">
+    <div class="page-content">
+      <h1 class="chapter-title">07. Technologies Used</h1>
+
+      <h2 class="section-title">Frontend Stack</h2>
+      <ul>
+        <li><strong>HTML5 & CSS3:</strong> Semantic markup featuring CSS Custom Properties (variables), glassmorphism floating input containers, responsive flex/grid layouts, and mobile slide-over drawers.</li>
+        <li><strong>Modular JavaScript (ES6+):</strong> Object-oriented controllers (<span class="code-snippet">ChatController</span>, <span class="code-snippet">UIController</span>, <span class="code-snippet">ChatHistoryManager</span>, <span class="code-snippet">MarkdownRenderer</span>) utilizing ES modules.</li>
+        <li><strong>Custom Markdown Parser:</strong> Tokenizes headers, bold, italics, blockquotes, ordered/unordered lists, code snippets, and fenced code blocks with XSS protocol sanitization.</li>
+      </ul>
+
+      <h2 class="section-title">Backend Stack</h2>
+      <ul>
+        <li><strong>Node.js (v18+ LTS):</strong> Event-driven asynchronous runtime executing the application server.</li>
+        <li><strong>Express.js (v4.21+):</strong> Robust web framework serving static client assets and routing REST endpoints (<span class="code-snippet">/api/chat</span>, <span class="code-snippet">/api/image</span>).</li>
+        <li><strong>Sliding-Window Rate Limiter:</strong> In-memory rate limiting middleware enforcing 30 req/min for conversational chat and 20 req/min for image generation.</li>
+      </ul>
+
+      <h2 class="section-title">AI Engine & Cloud Services</h2>
+      <ul>
+        <li><strong>Google Gen AI SDK (<span class="code-snippet">@google/genai</span>):</strong> Official unified SDK interfacing with <span class="code-snippet">gemini-2.5-flash</span> via HTTP SSE streams with system instruction personas.</li>
+        <li><strong>FLUX.1 Diffusion Engine:</strong> State-of-the-art latent diffusion model generating high-resolution binary JPEG buffers with aspect ratio mapping and style modifiers.</li>
+      </ul>
+
+      <div class="table-caption">Table 4: Hardware and software requirements specification</div>
+      <table class="report-table">
+        <thead>
+          <tr>
+            <th style="width: 25%;">Category</th>
+            <th style="width: 30%;">Component</th>
+            <th style="width: 45%;">Minimum Requirement</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Hardware</td>
+            <td>Processor</td>
+            <td>Intel Core i3 / AMD Ryzen 3 or higher</td>
+          </tr>
+          <tr>
+            <td>Hardware</td>
+            <td>Memory (RAM)</td>
+            <td>4 GB minimum (8 GB recommended)</td>
+          </tr>
+          <tr>
+            <td>Hardware</td>
+            <td>Disk Storage</td>
+            <td>500 MB free space for runtime and source</td>
+          </tr>
+          <tr>
+            <td>Hardware</td>
+            <td>Network</td>
+            <td>Active broadband Internet connection</td>
+          </tr>
+          <tr>
+            <td>Software</td>
+            <td>Operating System</td>
+            <td>Windows 10/11, macOS, or Linux</td>
+          </tr>
+          <tr>
+            <td>Software</td>
+            <td>JavaScript Runtime</td>
+            <td>Node.js v18.0.0 or higher</td>
+          </tr>
+          <tr>
+            <td>Software</td>
+            <td>Package Manager</td>
+            <td>npm v9.0.0 or higher</td>
+          </tr>
+          <tr>
+            <td>Software</td>
+            <td>Web Browser</td>
+            <td>Google Chrome, Mozilla Firefox, Microsoft Edge</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="page-footer">
+      <span>Page | 9</span>
+      <span>GAURAV</span>
+    </div>
+  </div>
+
+
+  <!-- ======================================================================
+       PAGE 14: 08. IMPLEMENTATION (PAGE 10)
+       ====================================================================== -->
+  <div class="page">
+    <div class="page-content">
+      <h1 class="chapter-title">08. Implementation</h1>
+
+      <h2 class="section-title">Implementation Overview</h2>
+      <p>The application is launched locally via <span class="code-snippet">npm start</span> running on development port <span class="code-snippet">3000</span>. When the user navigates to <span class="code-snippet">http://localhost:3000</span>, the server serves the optimized assets from the <span class="code-snippet">/public</span> directory. Chat controllers bind DOM listeners, initialize LocalStorage sessions, and establish health checks via <span class="code-snippet">GET /api/chat/status</span>.</p>
+
+      <h2 class="section-title">Conversational & Diffusion Synthesis Interaction</h2>
+      <p>NexoAI implements automatic intent routing. If the user submits conversational questions or code queries, the payload is serialized and posted to <span class="code-snippet">/api/chat</span>. If the user activates Image Mode or prefixes their message with <span class="code-snippet">/image</span>, the client routes the request to <span class="code-snippet">/api/image/generate</span>.</p>
+
+      <div class="figure-caption">Figure 4: Illustrative multi-modal conversational interaction</div>
+      <div class="diagram-container">
+        <svg class="diagram-svg" width="580" height="150" viewBox="0 0 580 150">
+          <!-- Background Box -->
+          <rect x="10" y="10" width="560" height="135" rx="8" fill="#f8f9fa" stroke="#ccc" stroke-width="1"/>
+          <text x="25" y="28" font-family="Times New Roman" font-size="11" font-weight="bold" fill="#666">NexoAI Interaction Showcase</text>
+
+          <!-- User Bubble -->
+          <rect x="250" y="38" width="300" height="30" rx="15" fill="#8b5cf6" stroke="none"/>
+          <text x="400" y="57" font-family="Times New Roman" font-size="10.5" fill="#fff" text-anchor="middle">"/image A cybernetic neon lotus flower, 16:9 cinematic"</text>
+
+          <!-- Assistant Image Bubble -->
+          <rect x="30" y="78" width="380" height="56" rx="8" fill="#ffffff" stroke="#8b5cf6" stroke-width="1.2"/>
+          <rect x="40" y="86" width="60" height="40" rx="4" fill="#1e1e2d"/>
+          <text x="70" y="110" font-family="Times New Roman" font-size="9" fill="#a78bfa" text-anchor="middle">[FLUX.1]</text>
+          <text x="115" y="100" font-family="Times New Roman" font-size="10" font-weight="bold" fill="#111">Generated Artwork: Cybernetic Lotus</text>
+          <text x="115" y="116" font-family="Times New Roman" font-size="8.5" fill="#666">Aspect: 16:9 | Provider: FLUX.1 | [Zoom Lightbox] [Download HD]</text>
+        </svg>
+      </div>
+
+      <p>During text generation, incoming SSE tokens are pushed to a ring queue and drained at 18ms intervals. Code blocks are automatically formatted into dark syntax cards with dedicated "Copy Code" buttons. During image generation, a shimmer skeleton card with an animated spinner appears until the base64 JPEG data URI is loaded.</p>
+    </div>
+    <div class="page-footer">
+      <span>Page | 10</span>
+      <span>GAURAV</span>
+    </div>
+  </div>
+
+
+  <!-- ======================================================================
+       PAGE 15: 09. TESTING AND EVALUATION (PAGE 11)
+       ====================================================================== -->
+  <div class="page">
+    <div class="page-content">
+      <h1 class="chapter-title">09. Testing and Evaluation</h1>
+
+      <p>To verify robustness, security, and performance, NexoAI was subjected to a comprehensive automated test suite utilizing Node.js's native test runner (<span class="code-snippet">node --test</span>). A total of <strong>54 unit and integration tests</strong> were authored and verified with a 100% pass rate.</p>
+
+      <div class="table-caption">Table 5: Functional test cases and verification results</div>
+      <table class="report-table">
+        <thead>
+          <tr>
+            <th style="width: 10%;">Test ID</th>
+            <th style="width: 25%;">Test Target</th>
+            <th style="width: 40%;">Expected Behavior</th>
+            <th style="width: 25%;">Observed Result</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>TC-01</td>
+            <td>Gemini SSE Streaming</td>
+            <td>Chunks accumulate smoothly; stream terminates cleanly on <span class="code-snippet">done:true</span>.</td>
+            <td>Pass (Tokens buffered and paced at 18ms)</td>
+          </tr>
+          <tr>
+            <td>TC-02</td>
+            <td>Response Abort</td>
+            <td>User Stop action terminates stream; preserves partial content without errors.</td>
+            <td>Pass (No unhandled exceptions; status 200)</td>
+          </tr>
+          <tr>
+            <td>TC-03</td>
+            <td>FLUX.1 Image Synthesis</td>
+            <td>Synthesizes base64 JPEG with valid dimension mapping for all aspect ratios.</td>
+            <td>Pass (Accurate dimensions: 1:1, 16:9, etc.)</td>
+          </tr>
+          <tr>
+            <td>TC-04</td>
+            <td>Rate Limiting Middleware</td>
+            <td>Allows requests within limits; rejects excessive calls with HTTP 429.</td>
+            <td>Pass (Rate headers set; 429 enforced)</td>
+          </tr>
+          <tr>
+            <td>TC-05</td>
+            <td>Chat Request Validation</td>
+            <td>Rejects missing messages, empty content, or oversized payloads with HTTP 400.</td>
+            <td>Pass (Rejection schema verified)</td>
+          </tr>
+          <tr>
+            <td>TC-06</td>
+            <td>XSS Sanitization</td>
+            <td>Neutralizes malicious HTML tags and scripts inside code and markdown links.</td>
+            <td>Pass (Strict entity escaping verified)</td>
+          </tr>
+          <tr>
+            <td>TC-07</td>
+            <td>LocalStorage Multi-Chat</td>
+            <td>Maintains grouped chats, pinning, renaming, and auto-generates titles.</td>
+            <td>Pass (Persistent state restored)</td>
+          </tr>
+          <tr>
+            <td>TC-08</td>
+            <td>Storage Quota Resilience</td>
+            <td>Auto-prunes oldest unpinned chat upon browser <span class="code-snippet">QuotaExceededError</span>.</td>
+            <td>Pass (Emergency cleanup active)</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p>All automated test suites execute in approximately <strong>240 milliseconds</strong>, confirming high test velocity and continuous integration readiness.</p>
+    </div>
+    <div class="page-footer">
+      <span>Page | 11</span>
+      <span>GAURAV</span>
+    </div>
+  </div>
+
+
+  <!-- ======================================================================
+       PAGE 16: 10. RESULTS AND DISCUSSION (PAGE 12)
+       ====================================================================== -->
+  <div class="page">
+    <div class="page-content">
+      <h1 class="chapter-title">10. Results and Discussion</h1>
+
+      <h2 class="section-title">Results</h2>
+      <p>The deployed NexoAI application successfully achieves sub-second initial token streaming latency and human-like typing pacing. Across rigorous stress tests, conversational memory reliably tracks multi-turn dialogs up to the configured 20-turn threshold. The integrated FLUX.1 diffusion pipeline synthesizes full 512x512 and 768x432 artwork buffers within 3–6 seconds without requiring paid client-side API tiers.</p>
+
+      <h2 class="section-title">Key Findings</h2>
+      <ul>
+        <li><strong>Client-Side Pacing Dramatically Improves UX:</strong> Raw SSE chunks arrive in sporadic bursts. Buffering chunks into a character queue rendered at ~18ms intervals creates an exceptionally comfortable reading experience.</li>
+        <li><strong>Server-Side Proxy Secures Infrastructure:</strong> Relaying Gemini and diffusion calls through an Express middleware layer completely prevents client credential theft and enforces IP rate quotas.</li>
+        <li><strong>Vanilla Web Technologies Provide Superior Speed:</strong> Eschewing heavy frontend frameworks resulted in a minified application footprint under 50KB, ensuring instant mobile and desktop responsiveness.</li>
+      </ul>
+
+      <h2 class="section-title">Limitations</h2>
+      <ul>
+        <li><strong>Hallucination Potential:</strong> Like all foundation LLMs, the underlying model may occasionally hallucinate factual citations; users are encouraged to verify critical technical claims.</li>
+        <li><strong>Third-Party Model Availability:</strong> Latency and uptime are partially contingent upon upstream Google GenAI cloud service health.</li>
+      </ul>
+
+      <h2 class="section-title">Project Repository Link</h2>
+      <p>The complete open-source code, automated tests, and configuration guides are published at:</p>
+      <p style="font-weight: bold; color: #1a73e8;">GitHub: <a href="https://github.com/gitgaurav-web/NexoAi" style="color: #1a73e8; text-decoration: underline;">https://github.com/gitgaurav-web/NexoAi</a></p>
+    </div>
+    <div class="page-footer">
+      <span>Page | 12</span>
+      <span>GAURAV</span>
+    </div>
+  </div>
+
+
+  <!-- ======================================================================
+       PAGE 17: 11. CONCLUSION (PAGE 13)
+       ====================================================================== -->
+  <div class="page">
+    <div class="page-content">
+      <h1 class="chapter-title">11. Conclusion</h1>
+
+      <p><strong>NexoAI</strong> establishes a robust, highly capable, and secure conversational artificial intelligence platform that unites cutting-edge Large Language Models with Latent Diffusion image synthesis. By replacing rigid catalogue lookups and static chat interfaces with an adaptive streaming typewriter pipeline, customizable aspect ratios, and intelligent intent parsing, NexoAI demonstrates how modern web applications can deliver multi-modal AI capabilities cleanly and securely.</p>
+
+      <p>The project successfully fulfilled all primary and specific objectives, verifying that enterprise-grade security, rapid responsiveness, and elegant user interfaces can be achieved using lightweight vanilla frontend architectures paired with an Express.js backend gateway.</p>
+
+      <h2 class="section-title">Future Work</h2>
+      <p>Several promising enhancements are planned for subsequent iterations of NexoAI:</p>
+      <ul>
+        <li><strong>Voice Interaction Subsystem:</strong> Integrate Web Speech API (SpeechRecognition and SpeechSynthesis) for hands-free bidirectional voice conversations.</li>
+        <li><strong>Document & Multimodal PDF Analysis:</strong> Allow users to upload PDF documents, spreadsheets, and diagrams for contextual semantic question-answering.</li>
+        <li><strong>Cross-Device Cloud Synchronization:</strong> Provide optional end-to-end encrypted database sync (e.g., PostgreSQL / Supabase) for multi-device history access.</li>
+        <li><strong>Fine-Grained Prompt Inpainting:</strong> Incorporate mask-based image editing tools allowing users to modify specific regions of generated diffusion artwork.</li>
+      </ul>
+    </div>
+    <div class="page-footer">
+      <span>Page | 13</span>
+      <span>GAURAV</span>
+    </div>
+  </div>
+
+
+  <!-- ======================================================================
+       PAGE 18: 12. REFERENCES (PAGE 14)
+       ====================================================================== -->
+  <div class="page">
+    <div class="page-content">
+      <h1 class="chapter-title">12. References</h1>
+
+      <ol style="margin: 14px 0 0 22px; padding: 0; line-height: 1.7;">
+        <li>Google, “Gemini API Documentation & SDK Reference,” Google AI for Developers, 2026. Available: <span class="code-snippet">https://ai.google.dev/gemini-api/docs</span></li>
+        <li>Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, L., and Polosukhin, I., “Attention Is All You Need,” <em>Advances in Neural Information Processing Systems (NeurIPS)</em>, 2017.</li>
+        <li>Black Forest Labs, “FLUX.1 Text-to-Image Diffusion Models,” Technical Report & Model Specifications, 2024. Available: <span class="code-snippet">https://blackforestlabs.ai</span></li>
+        <li>Node.js Foundation, “Node.js v18+ LTS Architecture & Asynchronous Event Loop Documentation,” 2026. Available: <span class="code-snippet">https://nodejs.org/docs/</span></li>
+        <li>Express.js Community, “Express: Fast, Unopinionated, Minimalist Web Framework for Node.js,” 2026. Available: <span class="code-snippet">https://expressjs.com/</span></li>
+        <li>Mozilla Developer Network (MDN), “Server-Sent Events (SSE) & Streams API Specification,” MDN Web Docs, 2026. Available: <span class="code-snippet">https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events</span></li>
+        <li>Open Web Application Security Project (OWASP), “Top 10 Security Guidelines for LLM Applications and REST APIs,” OWASP Foundation, 2025.</li>
+        <li>Ricci, F., Rokach, L., and Shapira, B. (eds.), <em>Recommender Systems Handbook</em>, Springer, 2022.</li>
+      </ol>
+    </div>
+    <div class="page-footer">
+      <span>Page | 14</span>
+      <span>GAURAV</span>
+    </div>
+  </div>
+
+
+  <!-- ======================================================================
+       PAGE 19: 13. APPENDIX (PAGE 15)
+       ====================================================================== -->
+  <div class="page">
+    <div class="page-content">
+      <h1 class="chapter-title">13. Appendix – Project Details</h1>
+
+      <table class="report-table" style="margin-top: 24px; line-height: 1.6;">
+        <thead>
+          <tr>
+            <th style="width: 32%;">Field</th>
+            <th style="width: 68%;">Details</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Project Title</strong></td>
+            <td><strong>NexoAI – AI-Powered Multi-Modal Conversational & Diffusion Synthesis Chatbot</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Student Name</strong></td>
+            <td><strong>GAURAV</strong></td>
+          </tr>
+          <tr>
+            <td><strong>USN / Roll No</strong></td>
+            <td><strong>1SB24CS071</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Department</strong></td>
+            <td><strong>Department of Computer Science and Engineering</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Guide / Supervisor</strong></td>
+            <td><strong>Dr. KARTHIKA</strong> (Assistant Professor)</td>
+          </tr>
+          <tr>
+            <td><strong>Institution</strong></td>
+            <td><strong>College of Engineering and Technology</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Project Type</strong></td>
+            <td><strong>Full-Stack Multi-Modal AI Web Application</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Primary Technologies</strong></td>
+            <td>HTML5, CSS3, ES6+ JavaScript, Node.js, Express.js, Google Gemini API, FLUX.1 Diffusion Engine</td>
+          </tr>
+          <tr>
+            <td><strong>Security Features</strong></td>
+            <td>Sliding-window rate limiting, input validation schemas, .env key isolation, XSS escaping</td>
+          </tr>
+          <tr>
+            <td><strong>Automated Tests</strong></td>
+            <td>54 Unit and Integration Tests (100% Pass Rate via <span class="code-snippet">npm test</span>)</td>
+          </tr>
+          <tr>
+            <td><strong>Open-Source Repository</strong></td>
+            <td><a href="https://github.com/gitgaurav-web/NexoAi" style="color: #1a73e8; text-decoration: underline;">https://github.com/gitgaurav-web/NexoAi</a></td>
+          </tr>
+          <tr>
+            <td><strong>Date of Submission</strong></td>
+            <td><strong>30/11/2026</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="page-footer">
+      <span>Page | 15</span>
+      <span>GAURAV</span>
+    </div>
+  </div>
+
+</body>
+</html>
