@@ -1,4 +1,6 @@
 import fs from 'node:fs';
+import path from 'node:path';
+import sharp from 'sharp';
 import {
   Document,
   Packer,
@@ -7,40 +9,61 @@ import {
   Table,
   TableRow,
   TableCell,
+  ImageRun,
   WidthType,
   AlignmentType,
-  HeadingLevel,
   BorderStyle,
-  Header,
   Footer,
   PageNumber,
   PageBreak,
   ShadingType
 } from 'docx';
 
-const FONT_FAMILY = 'Times New Roman';
-const COLOR_PRIMARY = '000000';
-const COLOR_MUTED = '333333';
+const FONT_FAMILY = 'Segoe UI';
+const COLOR_NAVY = '0E294B';
+const COLOR_BLUE = '1D5B9B';
+const COLOR_TEXT = '1F2937';
+const COLOR_MUTED = '4B5563';
+const COLOR_BORDER = 'CBD5E1';
+
+const DIAGRAM_DIR = 'C:/Users/gaura/.gemini/antigravity/brain/9239db1f-ebbe-4b79-8162-beb55a445f35/scratch/diagrams';
 
 function p(text, options = {}) {
+  const runs = Array.isArray(text)
+    ? text.map(part =>
+        typeof part === 'string'
+          ? new TextRun({
+              text: part,
+              font: FONT_FAMILY,
+              size: options.size || 21,
+              color: options.color || COLOR_TEXT
+            })
+          : new TextRun({
+              font: FONT_FAMILY,
+              size: options.size || 21,
+              color: options.color || COLOR_TEXT,
+              ...part
+            })
+      )
+    : [
+        new TextRun({
+          text,
+          font: FONT_FAMILY,
+          size: options.size || 21, // 10.5pt
+          bold: options.bold || false,
+          italics: options.italics || false,
+          color: options.color || COLOR_TEXT
+        })
+      ];
+
   return new Paragraph({
-    alignment: options.alignment || AlignmentType.JUSTIFIED,
+    alignment: options.alignment || AlignmentType.LEFT,
     spacing: {
-      before: options.before !== undefined ? options.before : 100,
-      after: options.after !== undefined ? options.after : 120,
-      line: 280
+      before: options.before !== undefined ? options.before : 60,
+      after: options.after !== undefined ? options.after : 110,
+      line: options.line || 276
     },
-    children: [
-      new TextRun({
-        text,
-        font: FONT_FAMILY,
-        size: options.size || 23, // 11.5pt
-        bold: options.bold || false,
-        italics: options.italics || false,
-        underline: options.underline ? {} : undefined,
-        color: options.color || COLOR_PRIMARY
-      })
-    ]
+    children: runs
   });
 }
 
@@ -51,9 +74,9 @@ function bullet(text, boldPrefix = '') {
       new TextRun({
         text: boldPrefix,
         font: FONT_FAMILY,
-        size: 23,
+        size: 21,
         bold: true,
-        color: COLOR_PRIMARY
+        color: COLOR_TEXT
       })
     );
   }
@@ -61,81 +84,114 @@ function bullet(text, boldPrefix = '') {
     new TextRun({
       text,
       font: FONT_FAMILY,
-      size: 23,
-      color: COLOR_PRIMARY
+      size: 21,
+      color: COLOR_TEXT
     })
   );
 
   return new Paragraph({
     bullet: { level: 0 },
-    alignment: AlignmentType.JUSTIFIED,
-    spacing: { before: 50, after: 80, line: 260 },
+    alignment: AlignmentType.LEFT,
+    spacing: { before: 40, after: 75, line: 265 },
     children
   });
 }
 
-function chapterTitle(title) {
+function numberedItem(num, boldPrefix, text) {
   return new Paragraph({
-    heading: HeadingLevel.HEADING_1,
     alignment: AlignmentType.LEFT,
-    spacing: { before: 180, after: 200 },
+    indent: { left: 360, hanging: 240 },
+    spacing: { before: 45, after: 80, line: 268 },
     children: [
       new TextRun({
-        text: title,
+        text: `${num}. `,
         font: FONT_FAMILY,
-        size: 30, // 15pt
+        size: 21,
         bold: true,
-        underline: {},
-        color: COLOR_PRIMARY
+        color: COLOR_TEXT
+      }),
+      ...(boldPrefix
+        ? [
+            new TextRun({
+              text: boldPrefix,
+              font: FONT_FAMILY,
+              size: 21,
+              bold: true,
+              color: COLOR_TEXT
+            })
+          ]
+        : []),
+      new TextRun({
+        text,
+        font: FONT_FAMILY,
+        size: 21,
+        color: COLOR_TEXT
       })
     ]
   });
 }
 
-function sectionTitle(title) {
+function chapterHeading(title) {
   return new Paragraph({
-    heading: HeadingLevel.HEADING_2,
     alignment: AlignmentType.LEFT,
-    spacing: { before: 180, after: 120 },
+    spacing: { before: 220, after: 140 },
+    border: {
+      bottom: { style: BorderStyle.SINGLE, size: 6, color: COLOR_BORDER, space: 6 }
+    },
     children: [
       new TextRun({
         text: title,
         font: FONT_FAMILY,
-        size: 25, // 12.5pt
+        size: 28, // 14pt
         bold: true,
-        color: COLOR_PRIMARY
+        color: COLOR_NAVY
       })
     ]
   });
 }
 
-function subSectionTitle(title) {
+function subHeading(title) {
   return new Paragraph({
     alignment: AlignmentType.LEFT,
-    spacing: { before: 140, after: 80 },
+    spacing: { before: 160, after: 90 },
     children: [
       new TextRun({
         text: title,
         font: FONT_FAMILY,
         size: 23, // 11.5pt
         bold: true,
-        italics: true,
-        color: COLOR_PRIMARY
+        color: COLOR_BLUE
       })
     ]
   });
 }
 
-function caption(text) {
+function minorHeading(title) {
+  return new Paragraph({
+    alignment: AlignmentType.LEFT,
+    spacing: { before: 120, after: 70 },
+    children: [
+      new TextRun({
+        text: title,
+        font: FONT_FAMILY,
+        size: 21, // 10.5pt
+        bold: true,
+        color: COLOR_TEXT
+      })
+    ]
+  });
+}
+
+function figureCaption(text) {
   return new Paragraph({
     alignment: AlignmentType.CENTER,
-    spacing: { before: 140, after: 100 },
+    spacing: { before: 60, after: 160 },
     children: [
       new TextRun({
         text,
         font: FONT_FAMILY,
-        size: 21, // 10.5pt
-        bold: true,
+        size: 20, // 10pt
+        italics: true,
         color: COLOR_MUTED
       })
     ]
@@ -149,39 +205,38 @@ function pageBreak() {
 }
 
 const tableBorders = {
-  top: { style: BorderStyle.SINGLE, size: 4, color: '444444' },
-  bottom: { style: BorderStyle.SINGLE, size: 4, color: '444444' },
-  left: { style: BorderStyle.SINGLE, size: 4, color: '444444' },
-  right: { style: BorderStyle.SINGLE, size: 4, color: '444444' },
-  insideHorizontal: { style: BorderStyle.SINGLE, size: 4, color: '666666' },
-  insideVertical: { style: BorderStyle.SINGLE, size: 4, color: '666666' }
+  top: { style: BorderStyle.SINGLE, size: 4, color: COLOR_BORDER },
+  bottom: { style: BorderStyle.SINGLE, size: 4, color: COLOR_BORDER },
+  left: { style: BorderStyle.SINGLE, size: 4, color: COLOR_BORDER },
+  right: { style: BorderStyle.SINGLE, size: 4, color: COLOR_BORDER },
+  insideHorizontal: { style: BorderStyle.SINGLE, size: 4, color: COLOR_BORDER },
+  insideVertical: { style: BorderStyle.SINGLE, size: 4, color: COLOR_BORDER }
 };
 
-function createReportTable(headers, rows, colWidthPercents = []) {
+function createStyledTable(headers, rows, colWidthPercents = []) {
   const tableRows = [];
 
-  // Header row
   const headerCells = headers.map((h, i) => {
     return new TableCell({
       width: colWidthPercents[i]
         ? { size: colWidthPercents[i], type: WidthType.PERCENTAGE }
         : undefined,
       shading: {
-        fill: 'E6E6E6',
+        fill: COLOR_NAVY,
         type: ShadingType.CLEAR
       },
-      margins: { top: 120, bottom: 120, left: 140, right: 140 },
+      margins: { top: 130, bottom: 130, left: 150, right: 150 },
       children: [
         new Paragraph({
-          alignment: i === 0 || i === headers.length - 1 ? AlignmentType.CENTER : AlignmentType.LEFT,
-          spacing: { before: 40, after: 40 },
+          alignment: AlignmentType.LEFT,
+          spacing: { before: 20, after: 20 },
           children: [
             new TextRun({
               text: h,
               font: FONT_FAMILY,
-              size: 21,
+              size: 20, // 10pt
               bold: true,
-              color: '000000'
+              color: 'FFFFFF'
             })
           ]
         })
@@ -190,24 +245,23 @@ function createReportTable(headers, rows, colWidthPercents = []) {
   });
   tableRows.push(new TableRow({ children: headerCells, tableHeader: true }));
 
-  // Data rows
   for (const row of rows) {
     const rowCells = row.map((cellText, i) => {
       return new TableCell({
         width: colWidthPercents[i]
           ? { size: colWidthPercents[i], type: WidthType.PERCENTAGE }
           : undefined,
-        margins: { top: 100, bottom: 100, left: 140, right: 140 },
+        margins: { top: 105, bottom: 105, left: 150, right: 150 },
         children: [
           new Paragraph({
-            alignment: i === 0 && cellText.length <= 6 ? AlignmentType.CENTER : AlignmentType.LEFT,
-            spacing: { before: 30, after: 30 },
+            alignment: AlignmentType.LEFT,
+            spacing: { before: 15, after: 15, line: 245 },
             children: [
               new TextRun({
                 text: String(cellText),
                 font: FONT_FAMILY,
-                size: 21,
-                color: '111111'
+                size: 19.5, // ~9.75pt
+                color: COLOR_TEXT
               })
             ]
           })
@@ -224,471 +278,523 @@ function createReportTable(headers, rows, colWidthPercents = []) {
   });
 }
 
-// Build the document
-const doc = new Document({
-  creator: 'GAURAV',
-  title: 'NexoAI – College Project Report',
-  description: 'AI-Powered Multi-Modal Conversational & Diffusion Synthesis Chatbot',
-  styles: {
-    default: {
-      document: {
-        run: {
-          font: FONT_FAMILY,
-          size: 23,
-          color: COLOR_PRIMARY
+async function createImageParagraph(filename, targetWidth = 600) {
+  const fullPath = path.join(DIAGRAM_DIR, filename);
+  const data = fs.readFileSync(fullPath);
+  const meta = await sharp(data).metadata();
+  const scaledHeight = Math.round((meta.height / meta.width) * targetWidth);
+
+  return new Paragraph({
+    alignment: AlignmentType.CENTER,
+    spacing: { before: 120, after: 60 },
+    children: [
+      new ImageRun({
+        data,
+        type: 'png',
+        transformation: {
+          width: targetWidth,
+          height: scaledHeight
+        }
+      })
+    ]
+  });
+}
+
+async function buildReport() {
+  const imgFig1 = await createImageParagraph('fig1_architecture.png', 610);
+  const imgFig2 = await createImageParagraph('fig2_dfd0.png', 600);
+  const imgFig3 = await createImageParagraph('fig3_dfd1.png', 610);
+  const imgFig4 = await createImageParagraph('fig4_flowchart.png', 590);
+  const imgFig5 = await createImageParagraph('fig4_welcome_screen.png', 590);
+  const imgFig6 = await createImageParagraph('fig5_multiturn_chat.png', 590);
+
+  const doc = new Document({
+    creator: 'Gaurav',
+    title: 'NexoAI – Multi-Modal AI Chatbot Project Report',
+    description: 'Artificial Intelligence Activity Report for NexoAI',
+    styles: {
+      default: {
+        document: {
+          run: {
+            font: FONT_FAMILY,
+            size: 21,
+            color: COLOR_TEXT
+          }
         }
       }
-    }
-  },
-  sections: [
-    // ----------------------------------------------------
-    // SECTION 1: COVER PAGE (No headers/footers)
-    // ----------------------------------------------------
-    {
-      properties: {
-        page: {
-          size: { width: 11906, height: 16838 }, // A4
-          margin: { top: 1440, right: 1440, bottom: 1440, left: 1440 }
-        }
-      },
-      children: [
-        p('COLLEGE OF ENGINEERING & TECHNOLOGY', { alignment: AlignmentType.CENTER, bold: true, size: 26, before: 300, after: 60 }),
-        p('DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING', { alignment: AlignmentType.CENTER, bold: true, size: 25, before: 60, after: 500 }),
-
-        p('ARTIFICIAL INTELLIGENCE & ENGINEERING ACTIVITY', { alignment: AlignmentType.CENTER, bold: true, size: 26, before: 300, after: 600 }),
-
-        p('NEXOAI', { alignment: AlignmentType.CENTER, bold: true, size: 38, before: 400, after: 120 }),
-        p('AI-POWERED MULTI-MODAL CONVERSATIONAL & DIFFUSION ARTWORK SYNTHESIS CHATBOT', { alignment: AlignmentType.CENTER, bold: true, size: 24, before: 60, after: 1800 }),
-
-        new Table({
-          width: { size: 100, type: WidthType.PERCENTAGE },
-          borders: {
-            top: { style: BorderStyle.NONE },
-            bottom: { style: BorderStyle.NONE },
-            left: { style: BorderStyle.NONE },
-            right: { style: BorderStyle.NONE },
-            insideHorizontal: { style: BorderStyle.NONE },
-            insideVertical: { style: BorderStyle.NONE }
-          },
-          rows: [
-            new TableRow({
-              children: [
-                new TableCell({
-                  width: { size: 50, type: WidthType.PERCENTAGE },
-                  children: [
-                    p('Submitted by:', { bold: true, size: 22, before: 0, after: 60 }),
-                    p('GAURAV', { bold: true, size: 24, before: 60, after: 40 }),
-                    p('USN: 1SB24CS071', { size: 22, before: 40, after: 0 })
-                  ]
-                }),
-                new TableCell({
-                  width: { size: 50, type: WidthType.PERCENTAGE },
-                  children: [
-                    p('Guide / Supervisor:', { alignment: AlignmentType.RIGHT, bold: true, size: 22, before: 0, after: 60 }),
-                    p('Dr. KARTHIKA', { alignment: AlignmentType.RIGHT, bold: true, size: 24, before: 60, after: 40 }),
-                    p('Assistant Professor, Dept. of CSE', { alignment: AlignmentType.RIGHT, size: 22, before: 40, after: 0 })
-                  ]
-                })
-              ]
-            })
-          ]
-        }),
-
-        p('Date of Submission: 30/11/2026', { alignment: AlignmentType.LEFT, bold: true, size: 22, before: 800, after: 0 })
-      ]
     },
+    sections: [
+      // ================================================================
+      // PAGE 1: TITLE & PROJECT DETAILS
+      // ================================================================
+      {
+        properties: {
+          page: {
+            size: { width: 11906, height: 16838 }, // A4
+            margin: { top: 1152, right: 1152, bottom: 1152, left: 1152 } // 0.8 inch
+          }
+        },
+        children: [
+          p('SRI SAIRAM COLLEGE OF ENGINEERING', {
+            alignment: AlignmentType.CENTER,
+            bold: true,
+            size: 25,
+            color: '111827',
+            before: 120,
+            after: 40
+          }),
+          p('DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING', {
+            alignment: AlignmentType.CENTER,
+            bold: true,
+            size: 23,
+            color: '111827',
+            before: 0,
+            after: 60
+          }),
+          p('Artificial Intelligence Activity — Course: Artificial Intelligence (BCS515B) | 5th Semester / 3rd Year', {
+            alignment: AlignmentType.CENTER,
+            bold: true,
+            size: 20,
+            color: COLOR_BLUE,
+            before: 0,
+            after: 220
+          }),
 
-    // ----------------------------------------------------
-    // SECTION 2: REPORT BODY (With Page Numbers & Footer)
-    // ----------------------------------------------------
-    {
-      properties: {
-        page: {
-          size: { width: 11906, height: 16838 }, // A4
-          margin: { top: 1440, right: 1440, bottom: 1440, left: 1440 }
-        }
+          p('NexoAI', {
+            alignment: AlignmentType.CENTER,
+            bold: true,
+            size: 44, // 22pt
+            color: '000000',
+            before: 80,
+            after: 80
+          }),
+          p('Full-Stack Multi-Modal Conversational AI Web Application with Streaming Responses, Diffusion Image Synthesis, and Browser Session Management', {
+            alignment: AlignmentType.CENTER,
+            size: 22,
+            color: COLOR_MUTED,
+            before: 0,
+            after: 420
+          }),
+
+          p('Project Details', {
+            bold: true,
+            size: 26, // 13pt
+            color: COLOR_NAVY,
+            before: 120,
+            after: 160
+          }),
+
+          createStyledTable(
+            ['Field', 'Details'],
+            [
+              ['Project Title', 'NexoAI — Multi-Modal Conversational AI & Diffusion Image Chatbot'],
+              ['Student', 'Gaurav'],
+              ['USN', '[Enter Your USN]'],
+              ['Course', 'Artificial Intelligence (BCS515B) — 5th Semester / 3rd Year'],
+              ['Department', 'Computer Science and Engineering'],
+              ['Guide', 'Dr. Karthika K'],
+              ['Institution', 'Sri Sairam College of Engineering'],
+              ['Deployment', 'Local prototype (http://localhost:3000) & GitHub Repository'],
+              ['Primary Technologies', 'HTML5, CSS3, ES6+ JavaScript, Node.js, Express, @google/genai, Sharp, dotenv'],
+              ['Primary AI Models', 'gemini-2.5-flash (Fallback: gemini-3.5-flash-lite) & FLUX.1 Diffusion'],
+              ['Automated Verification', '61 Unit & Integration Tests (100% Pass via npm test)'],
+              ['Date of Submission', '06/12/2026']
+            ],
+            [28, 72]
+          )
+        ]
       },
-      footers: {
-        default: new Footer({
-          children: [
-            new Paragraph({
-              alignment: AlignmentType.CENTER,
-              children: [
-                new TextRun({
-                  text: 'Page | ',
-                  font: FONT_FAMILY,
-                  size: 19,
-                  bold: true
-                }),
-                new TextRun({
-                  children: [PageNumber.CURRENT],
-                  font: FONT_FAMILY,
-                  size: 19,
-                  bold: true
-                }),
-                new TextRun({
-                  text: '                                                                                GAURAV',
-                  font: FONT_FAMILY,
-                  size: 19,
-                  bold: true
-                })
-              ]
-            })
-          ]
-        })
-      },
-      children: [
-        // ---------------- PAGE 2: TABLE OF CONTENT ----------------
-        chapterTitle('Table of Content'),
-        createReportTable(
-          ['Sl. No', 'Title', 'Page No'],
-          [
-            ['–', 'Acknowledgement', '–'],
-            ['–', 'List of Figures and Tables', '–'],
-            ['01', 'Abstract', '1'],
-            ['02', 'Introduction', '2'],
-            ['03', 'Problem Statement', '3'],
-            ['04', 'Objectives', '4'],
-            ['05', 'Literature Review', '5'],
-            ['06', 'System Design', '6'],
-            ['07', 'Technologies Used', '9'],
-            ['08', 'Implementation', '10'],
-            ['09', 'Testing and Evaluation', '11'],
-            ['10', 'Results and Discussion', '12'],
-            ['11', 'Conclusion', '13'],
-            ['12', 'References', '14'],
-            ['13', 'Appendix – Project Details', '15']
-          ],
-          [15, 70, 15]
-        ),
 
-        pageBreak(),
+      // ================================================================
+      // BODY PAGES (WITH CLEAN FOOTER PAGE NUMBERS)
+      // ================================================================
+      {
+        properties: {
+          page: {
+            size: { width: 11906, height: 16838 }, // A4
+            margin: { top: 1152, right: 1152, bottom: 1152, left: 1152 }
+          }
+        },
+        footers: {
+          default: new Footer({
+            children: [
+              new Paragraph({
+                alignment: AlignmentType.RIGHT,
+                children: [
+                  new TextRun({
+                    text: 'NexoAI — AI Activity Report (BCS515B)     |     Page ',
+                    font: FONT_FAMILY,
+                    size: 18,
+                    color: COLOR_MUTED
+                  }),
+                  new TextRun({
+                    children: [PageNumber.CURRENT],
+                    font: FONT_FAMILY,
+                    size: 18,
+                    bold: true,
+                    color: COLOR_NAVY
+                  })
+                ]
+              })
+            ]
+          })
+        },
+        children: [
+          // ---------------- TABLE OF CONTENTS ----------------
+          p('Table of Contents', {
+            bold: true,
+            size: 28,
+            color: COLOR_NAVY,
+            before: 40,
+            after: 180
+          }),
+          createStyledTable(
+            ['Sl. No', 'Section Title', 'Primary Focus'],
+            [
+              ['—', 'Acknowledgement', 'Guidance, institutional support, and tool credits'],
+              ['—', 'List of Figures and Tables', 'Index of diagrams, flowchart, screenshots, and tables'],
+              ['01', 'Abstract', 'System summary, multi-modal architecture, and core capabilities'],
+              ['02', 'Introduction', 'Context, motivation, and project overview'],
+              ['03', 'Problem Statement', 'Conversational state, streaming control, diffusion synthesis, and API security'],
+              ['04', 'Objectives', 'Functional goals, in-scope items, and prototype boundaries'],
+              ['05', 'Literature Review / Background Study', 'LLMs, SSE streaming, latent diffusion, and gap analysis'],
+              ['06', 'System Design', 'Client-server architecture, workflow, modules, DFDs, flowchart, and advantages'],
+              ['07', 'Technologies Used', 'Frontend, backend, Gemini SDK, FLUX.1 image service, and requirements'],
+              ['08', 'Implementation', 'Module breakdown, UI features, and live browser screenshots'],
+              ['09', 'Testing and Evaluation', '61 automated tests and functional verification across API and UI'],
+              ['10', 'Results and Discussion', 'Observed behavior, key findings, limitations, and repository link'],
+              ['11', 'Conclusion', 'Project summary and planned future enhancements'],
+              ['12', 'References', 'Official documentation and technical references'],
+              ['13', 'Appendix – Project Details', 'Summary metadata table for academic record']
+            ],
+            [12, 38, 50]
+          ),
 
-        // ---------------- PAGE 3: ACKNOWLEDGEMENT ----------------
-        chapterTitle('Acknowledgement'),
-        p('I would like to express my sincere gratitude to everyone who supported me in successfully planning, designing, and developing NexoAI.'),
-        p('I am deeply thankful to my project guide, Dr. Karthika, for her continuous guidance, encouragement, technical insights, and valuable suggestions throughout the lifecycle of this project. Her expertise helped streamline the application architecture and deepen my understanding of state-of-the-art Generative Artificial Intelligence and diffusion model integrations.'),
-        p('I also extend my sincere gratitude to the Department of Computer Science and Engineering and the institution for providing an inspiring learning environment, high-speed computational resources, and the opportunity to investigate practical applications of modern artificial intelligence.'),
-        p('I acknowledge the global open-source community and the engineering teams behind the core technologies utilized in this project, particularly Node.js, Express.js, Google Gemini (@google/genai), FLUX.1 Diffusion Engine, and standard modern web technologies (HTML5, CSS3, and ES6+ JavaScript).'),
-        p('Finally, I express my heartfelt gratitude to my family, peers, and friends who encouraged me through every stage of coding, testing, debugging, and documenting NexoAI.'),
-        p('GAURAV', { alignment: AlignmentType.RIGHT, bold: true, size: 23, before: 600, after: 20 }),
-        p('Department of Computer Science and Engineering', { alignment: AlignmentType.RIGHT, size: 21, before: 0, after: 0 }),
+          // ---------------- ACKNOWLEDGEMENT ----------------
+          chapterHeading('Acknowledgement'),
+          p('I express my sincere gratitude to my guide, Dr. Karthika K, Department of Computer Science and Engineering, Sri Sairam College of Engineering, for her guidance, feedback, and encouragement throughout this Artificial Intelligence (BCS515B) activity. Her direction helped shape the engineering structure and practical execution of the NexoAI prototype.'),
+          p('I also thank the Department of Computer Science and Engineering and Sri Sairam College of Engineering for providing the academic environment to design, implement, and test applied artificial intelligence software. Finally, I acknowledge the maintainers of Node.js, Express, the Google Gen AI SDK, Sharp, FLUX.1 diffusion services, and open web platform standards that support this project.'),
 
-        pageBreak(),
+          // ---------------- LIST OF FIGURES AND TABLES ----------------
+          chapterHeading('List of Figures and Tables'),
+          subHeading('List of Figures'),
+          createStyledTable(
+            ['Figure', 'Title', 'Section'],
+            [
+              ['Figure 1', 'High-level architecture of NexoAI', '06. System Design'],
+              ['Figure 2', 'DFD Level 0 – Context Diagram', '06. System Design'],
+              ['Figure 3', 'DFD Level 1 – Streaming Chat, Image & History Flow', '06. System Design'],
+              ['Figure 4', 'End-to-End User Request & Synthesis Flowchart', '06. System Design'],
+              ['Figure 5', 'Welcome screen, persona selector, and sidebar chat management view', '08. Implementation'],
+              ['Figure 6', 'Multi-turn conversation, context recall, and syntax-highlighted code card', '08. Implementation']
+            ],
+            [16, 62, 22]
+          ),
 
-        // ---------------- PAGE 4: LIST OF FIGURES AND TABLES ----------------
-        chapterTitle('List of Figures and Tables'),
-        sectionTitle('List of Figures'),
-        createReportTable(
-          ['Figure', 'Title', 'Section'],
-          [
-            ['1', 'High-level architecture of NexoAI', '06. System Design'],
-            ['2', 'DFD Level 0 – Context Diagram', '06. System Design'],
-            ['3', 'DFD Level 1 – Interaction & Synthesis Flow', '06. System Design'],
-            ['4', 'Illustrative multi-modal conversational interaction', '08. Implementation']
-          ],
-          [15, 55, 30]
-        ),
+          subHeading('List of Tables'),
+          createStyledTable(
+            ['Table', 'Title', 'Section'],
+            [
+              ['Table 1', 'Core chat interaction challenges and engineering responses', '03. Problem Statement'],
+              ['Table 2', 'Comparison of conversational web chatbot approaches', '05. Literature Review'],
+              ['Table 3', 'Modules of NexoAI', '06. System Design'],
+              ['Table 4', 'Hardware and software requirements', '07. Technologies Used'],
+              ['Table 5', 'Functional and automated test cases', '09. Testing and Evaluation'],
+              ['Table 6', 'Appendix – Project summary details', '13. Appendix']
+            ],
+            [16, 62, 22]
+          ),
 
-        sectionTitle('List of Tables'),
-        createReportTable(
-          ['Table', 'Title', 'Section'],
-          [
-            ['1', 'User conversational & synthesis requirements with examples', '03. Problem Statement'],
-            ['2', 'Comparison of conversational & multi-modal approaches', '05. Literature Review'],
-            ['3', 'Architectural modules of NexoAI', '06. System Design'],
-            ['4', 'Hardware and software requirements specification', '07. Technologies Used'],
-            ['5', 'Functional test cases and verification results', '09. Testing and Evaluation']
-          ],
-          [15, 55, 30]
-        ),
+          // ---------------- 01. ABSTRACT ----------------
+          chapterHeading('01. Abstract'),
+          p('Browser-based artificial intelligence assistants require reliable state handling, responsive output delivery, safe credential management, and rich visual interactivity to remain practical during multi-turn sessions. NexoAI is a full-stack, multi-modal conversational web application that connects a modular vanilla JavaScript frontend to the Google Gemini API and the FLUX.1 Diffusion Engine through a hardened Node.js and Express backend server.'),
+          p('The frontend is engineered with semantic HTML5, custom CSS3 themes (Dark, Light, and System Default), and modular ES6+ controllers inside public/index.html, public/css/, and public/js/. It dispatches conversation turns, multimodal file attachments (PDFs and photos), persona preferences, and live web search flags to POST /api/chat, while routing visual generation requests (/image or Image Mode) to POST /api/image/generate. On the backend, server.js and modular Express routes load credentials securely via dotenv, enforce sliding-window IP rate limits, validate payload schemas, and stream Gemini responses using @google/genai (gemini-2.5-flash with automatic gemini-3.5-flash-lite fallback).'),
+          p('Users can switch between five specialized AI personas, enable live Google Search grounding, attach PDFs or images for vision analysis, generate custom aspect-ratio artwork with FLUX.1 and Sharp auto-cropping, search and pin chats, export/import archives, and abort in-flight generations instantaneously via AbortController. Chat sessions persist cleanly in localStorage with automatic quota-error pruning, verified across 61 automated unit and integration tests.'),
+          p([
+            { text: 'Keywords: ', bold: true, color: COLOR_NAVY },
+            { text: 'Artificial Intelligence, Multi-Modal Chatbot, Google Gemini API, FLUX.1 Diffusion, Server-Sent Events (SSE), Node.js, Express, Rate Limiting, localStorage, JavaScript' }
+          ]),
 
-        pageBreak(),
+          // ---------------- 02. INTRODUCTION ----------------
+          chapterHeading('02. Introduction'),
+          p('Large language models and latent diffusion architectures enable software interfaces to hold open-ended dialogues, write and debug software, analyze uploaded documents, and synthesize custom artwork from natural-language prompts. Engineering a dependable web application around hosted foundation models involves more than forwarding a single prompt; it requires streaming partial output smoothly, isolating API secrets on the server, preventing abuse via rate limiting, handling network interruptions gracefully, and persisting user sessions cleanly without heavyweight frontend frameworks.'),
 
-        // ---------------- PAGE 5: 01. ABSTRACT ----------------
-        chapterTitle('01. Abstract'),
-        p('Modern human-computer interaction is evolving rapidly beyond static request-response interfaces toward fluid, multi-modal conversational intelligence. Traditional web chatbots frequently suffer from unbuffered token latency, monolithic network requests that freeze user interfaces, lack of immediate client-side cancellation, exposure of confidential provider API keys in browser runtimes, and an inability to dynamically synthesize visual artwork alongside conversational text.'),
-        p('NexoAI is an advanced, production-grade, full-stack multi-modal conversational chatbot designed to deliver real-time intelligent reasoning, code generation, and diffusion-based AI image synthesis within an intuitive, ChatGPT-inspired user interface. Powered by the official Google Gemini API (utilizing the high-speed gemini-2.5-flash model) and the cutting-edge FLUX.1 Diffusion Engine, NexoAI provides human-like dialogue alongside rich visual generation.'),
-        p('The system is engineered using a decoupled, privacy-focused architecture: the frontend is constructed purely with vanilla HTML5, CSS3, and ES6+ JavaScript modules without heavy third-party framework dependencies, while the backend leverages a secure Node.js and Express.js runtime. Real-time token streaming is implemented via HTTP Server-Sent Events (SSE) paired with an adaptive client-side typewriter pacing buffer (~18ms interval), eliminating erratic token bursts and providing an organic typing experience. The application features a dedicated Image Mode bar offering multiple aspect ratios (1:1, 16:9, 9:16, 4:3, 3:4) and curated art styles (Cinematic, Photorealistic, Anime, Digital Art, Cyberpunk, and Minimalist).'),
-        p('Furthermore, NexoAI integrates sliding-window IP rate limiting, server-side payload schema validation, LocalStorage quota-resilient multi-chat history persistence, strict XSS sanitization, dark syntax-highlighted code cards, and a comprehensive test suite of 54 automated verification tests. The result is a robust, responsive, and secure artificial intelligence platform suitable for academic demonstration and real-world deployment.'),
-        p('Keywords: Artificial Intelligence, Multi-Modal Chatbot, Google Gemini API, FLUX.1 Diffusion Engine, Server-Sent Events (SSE), Typewriter Pacing, Node.js, Express.js, Rate Limiting, LocalStorage Persistence.', { bold: true, before: 200 }),
+          subHeading('Motivation'),
+          p('Many starter AI prototypes expose API credentials in browser code, omit prior conversation turns, freeze the user interface while awaiting monolithic JSON replies, or restrict interaction solely to plain text. NexoAI was designed as a comprehensive engineering solution implementing full-turn history forwarding, Server-Sent Events (SSE) streaming with adaptive ~18ms typewriter pacing, user-triggered AbortController cancellation, multimodal PDF/photo vision, and integrated FLUX.1 diffusion artwork generation using pure web standards.'),
 
-        pageBreak(),
+          subHeading('Overview of the Project'),
+          p('NexoAI executes locally on Express (defaulting to port 3000) and serves static frontend assets from public/. The backend exposes /api/chat for SSE text/multimodal streaming, /api/chat/status for safe key status checks, /api/image/generate for FLUX.1 artwork synthesis, and /api/health for runtime diagnostics. System instructions dynamically adapt to five specialized personas (General, Coding Expert, Study Mentor, Professional Writer, and Research Analyst), while client controllers manage real-time search, pinned groups, markdown code cards, and fullscreen image previews.'),
 
-        // ---------------- PAGE 6: 02. INTRODUCTION ----------------
-        chapterTitle('02. Introduction'),
-        p('The field of Natural Language Processing (NLP) and Artificial Intelligence has witnessed a historic paradigm shift with the emergence of Large Language Models (LLMs) and Latent Diffusion Models (LDMs). Users across engineering, academic, and creative domains now expect conversational systems that can reason across multi-turn contexts, produce syntax-highlighted software code, explain abstract concepts, and synthesize high-resolution imagery directly from descriptive natural language prompts.'),
-        sectionTitle('Motivation'),
-        p('Despite significant advancements in cloud-based foundation models, constructing a performant, consumer-friendly web application involves substantial engineering challenges. Typical web chat implementations exhibit several shortcomings:'),
-        bullet('Many applications wait for the entire completion before rendering, or suffer from abrupt token flashes that cause optical strain.', 'Inadequate Streaming Experience: '),
-        bullet('Storing provider API credentials within browser client code or unencrypted client storage poses critical security risks.', 'Client-Side Vulnerabilities: '),
-        bullet('Most implementations are strictly limited to text or require switching between disparate web tools for image generation and code development.', 'Siloed Modalities: '),
-        bullet('Users lose previous conversations upon browser refresh unless cumbersome cloud database authentications are forced.', 'Lack of Local History & Session Portability: '),
-        p('The motivation behind NexoAI is to engineer an accessible, unified, and aesthetically refined platform that resolves these bottlenecks by combining real-time LLM inference, adaptive pacing, diffusion-based artwork synthesis, and client-side history preservation within a zero-bloat architecture.'),
-        sectionTitle('Overview of the Project'),
-        p('NexoAI is implemented as a full-stack web application featuring an Express.js backend and an ES6+ modular frontend. The conversational interface communicates with Google Gemini through a streaming SSE pipeline, while visual artwork requests are processed through the FLUX.1 diffusion synthesis pipeline. Users can navigate chat history grouped chronologically, toggle light/dark/system themes, inspect syntax-highlighted code cards with one-click copy, and preview generated artwork in a responsive fullscreen lightbox.'),
+          // ---------------- 03. PROBLEM STATEMENT ----------------
+          chapterHeading('03. Problem Statement'),
+          p('A naive browser chatbot degrades rapidly in everyday use when request payloads drop conversation history, streaming replies cannot be aborted mid-flight, abruptly disconnected streams are falsely marked complete, malicious markdown outputs inject unsafe HTML, or localStorage overflows on long chats. Additionally, storing API keys in browser scripts or localStorage exposes sensitive credentials to theft, and unvalidated API endpoints leave servers vulnerable to oversized payloads or spam.'),
+          p([
+            { text: 'Therefore, the problem addressed in this project is: ', bold: true },
+            { text: 'How to architect and build a secure, responsive, full-stack multi-modal AI chatbot powered by Google Gemini and FLUX.1 that preserves multi-turn context, streams replies smoothly with instant AbortController cancellation, enforces server-side rate limiting and schema validation, manages browser chat persistence reliably, and keeps API secrets protected on the Express server.' }
+          ]),
 
-        pageBreak(),
+          createStyledTable(
+            ['Interaction Need', 'Engineering Requirement in NexoAI'],
+            [
+              ['Continuous multi-turn context', 'Filter valid turns and attachments, format alternating user/model payloads, and enforce configurable turn limits (maxTurns) up to 20–50 turns.'],
+              ['Responsive streaming & stop control', 'Stream SSE chunks from /api/chat, pace display via an ~18ms typewriter buffer, and propagate AbortController signals to cancel upstream generation.'],
+              ['Multimodal analysis & artwork', 'Accept PDF/image inlineData attachments (up to 25MB) for Gemini vision and route /image prompts to FLUX.1 with aspect-ratio mapping.'],
+              ['Chat history organization', 'Support pinned, chronological groups (Today, Yesterday, 7 Days, Older), real-time search, inline rename, JSON/TXT export/import, and quota auto-pruning.'],
+              ['API key & security protection', 'Load GEMINI_API_KEY via server .env (with optional tab-only sessionStorage key), enforce sliding-window rate limits, and escape all HTML/URLs against XSS.']
+            ],
+            [28, 72]
+          ),
+          figureCaption('Table 1: Core chat interaction challenges and engineering responses'),
 
-        // ---------------- PAGE 7: 03. PROBLEM STATEMENT ----------------
-        chapterTitle('03. Problem Statement'),
-        p('Traditional user search interfaces and legacy chatbot systems rely heavily on rigid keyword matching, structured database queries, or synchronous HTTP polling. When users attempt to express complex, multi-turn reasoning requests, conceptual programming questions, or artistic visual ideas, keyword-based search fails to comprehend semantic intent or emotional context.'),
-        p('Furthermore, standard generative AI web interfaces often lack granular control over aspect ratios and image styles, require costly enterprise cloud subscriptions, and fail to provide responsive cancellation mechanisms when a generation goes off-topic. In educational and developer workflows, raw markdown code is frequently rendered poorly without copy utilities, resulting in user frustration.'),
-        p('Hence, the primary problem addressed in this project is: How to design and implement a secure, responsive, full-stack multi-modal chatbot that integrates real-time streaming language intelligence with customizable diffusion artwork synthesis while maintaining data security, input rate limiting, and persistent client-side conversation management.', { bold: true, before: 140, after: 140 }),
-        caption('Table 1: User conversational & synthesis requirements with examples'),
-        createReportTable(
-          ['User Requirement', 'Example Natural-Language Request', 'NexoAI Technical Handling'],
-          [
-            ['Real-Time Technical Guidance', '"Explain how debouncing works in JavaScript and provide clean code with comments."', 'SSE token streaming via Gemini API; rendered in dark syntax card with copy action.'],
-            ['Interactive AI Artwork Synthesis', '"/image A futuristic cybernetic neon lotus flower floating in dark water, cinematic."', 'FLUX.1 diffusion engine synthesis with aspect ratio and style enhancements.'],
-            ['Multi-Turn Follow-Up Refinement', '"Now rewrite that previous code snippet in TypeScript using strict generic types."', 'Context memory history passed to backend; model refines prior response seamlessly.'],
-            ['Immediate Generation Abort', 'User presses "Stop" button mid-generation.', 'AbortController triggers upstream abort signal; partial response preserved cleanly.'],
-            ['Session & Artwork Portability', 'User refreshes tab or returns days later.', 'LocalStorage restores grouped chats, generated image data URIs, and user preferences.']
-          ],
-          [25, 45, 30]
-        ),
+          // ---------------- 04. OBJECTIVES ----------------
+          chapterHeading('04. Objectives'),
+          p('The primary objective of this project is to design, implement, and verify a full-stack multi-modal AI chatbot backed by Node.js, Express, the Google Gemini API, and FLUX.1 diffusion synthesis for local prototype and academic demonstration.'),
 
-        pageBreak(),
+          subHeading('Specific Objectives'),
+          numberedItem(1, '', 'To build a modular Express backend (server.js with routes, services, and middleware) exposing SSE /api/chat streaming and /api/image/generate synthesis endpoints with sliding-window IP rate limiting and strict payload validation.'),
+          numberedItem(2, '', 'To support multi-turn conversational context, five specialized AI personas, optional live Google Search grounding, and multimodal PDF/photo attachment analysis.'),
+          numberedItem(3, '', 'To stream assistant replies over SSE into a smooth ~18ms typewriter queue with instant cancellation via an AbortController-backed Stop button and automatic model fallback on temporary 503 load spikes.'),
+          numberedItem(4, '', 'To integrate FLUX.1 image synthesis supporting five aspect ratios (1:1, 16:9, 9:16, 4:3, 3:4), six art styles, Sharp watermark cropping, fullscreen lightbox preview, and 1-click HD download.'),
+          numberedItem(5, '', 'To implement XSS-safe Markdown rendering with syntax-highlighted dark code cards, copy buttons, reaction toggles, message editing/regeneration, and quota-resilient localStorage persistence.'),
 
-        // ---------------- PAGE 8: 04. OBJECTIVES ----------------
-        chapterTitle('04. Objectives'),
-        p('The primary objective of this project is to research, design, develop, and evaluate NexoAI, a full-stack, multi-modal conversational chatbot capable of real-time natural language reasoning and high-resolution diffusion artwork generation.'),
-        sectionTitle('Specific Objectives'),
-        bullet('To develop a responsive, floating web chat interface featuring auto-expanding inputs, dynamic welcome screens, prompt suggestion cards, and dark/light/system theme adaptation.', '1. '),
-        bullet('To integrate the official Google Gemini SDK (gemini-2.5-flash) for low-latency reasoning and multi-turn conversational memory.', '2. '),
-        bullet('To implement an HTTP Server-Sent Events (SSE) streaming pipeline coupled with an adaptive client-side typewriter buffer (~18ms interval) for fluid response delivery.', '3. '),
-        bullet('To incorporate an AI image synthesis subsystem utilizing the FLUX.1 diffusion engine supporting five aspect ratios (1:1, 16:9, 9:16, 4:3, 3:4) and multiple artistic styles.', '4. '),
-        bullet('To enforce enterprise-grade security protocols, including sliding-window IP rate limiting, server-side payload validation, XSS escaping, and safe server-side .env key management.', '5. '),
-        bullet('To build a client-side multi-chat history manager supporting chronological grouping, real-time search, JSON/TXT export/import, and automatic storage quota management.', '6. '),
-        sectionTitle('Scope of the Project'),
-        subSectionTitle('In Scope'),
-        bullet('Real-time bidirectional conversational workflows with context retention up to configured turn limits.'),
-        bullet('High-resolution AI image synthesis, shimmer skeleton loading states, fullscreen lightbox preview, and 1-click HD downloads.'),
-        bullet('Custom Markdown rendering supporting code blocks, tables, bold/italics, and secure link navigation.'),
-        bullet('Unit and integration test suites validating middleware, parsers, and controllers.'),
-        subSectionTitle('Out of Scope & Limitations'),
-        bullet('Centralized multi-user cloud authentication in the prototype; data resides securely in browser storage.'),
-        bullet('Local fine-tuning of multi-billion parameter foundation weights directly on consumer client hardware.'),
-        bullet('Voice speech-to-text recognition hardware peripherals (planned for future releases).'),
+          subHeading('Scope of the Project'),
+          minorHeading('In scope:'),
+          bullet('Responsive web interface in vanilla HTML5, CSS3, and ES6+ JavaScript with Dark, Light, and System themes.'),
+          bullet('Streaming text and multimodal PDF/photo analysis via @google/genai (gemini-2.5-flash with gemini-3.5-flash-lite fallback).'),
+          bullet('AI image generation via FLUX.1 diffusion, shimmer loading states, lightbox zoom, and local history storage.'),
+          bullet('Automated verification suite comprising 61 unit and integration tests executed via Node\'s native test runner.'),
 
-        pageBreak(),
+          minorHeading('Out of scope and limitations:'),
+          bullet('Multi-user server-side database storage, OAuth authentication, or cross-device cloud synchronization.'),
+          bullet('Audio/video synthesis or live real-time voice streaming (planned for future iterations).'),
+          bullet('Public cloud production hosting with distributed Redis rate limiting.'),
 
-        // ---------------- PAGE 9: 05. LITERATURE REVIEW ----------------
-        chapterTitle('05. Literature Review / Background Study'),
-        p('This chapter surveys foundational literature in conversational artificial intelligence, real-time token transmission protocols, and latent diffusion architectures that informed the engineering of NexoAI.'),
-        sectionTitle('Conversational AI and Large Language Models'),
-        p('Modern conversational intelligence is anchored upon Transformer architectures and self-attention mechanisms originally formalized by Vaswani et al. (2017). Models such as Google Gemini leverage massive pre-training on diverse multimodal corpora to interpret context, follow intricate system instructions, and generate syntactically sound code and reasoning. In conversational chatbots, maintaining multi-turn context without exceeding token windows or incurring prohibitive latency requires strict payload truncation and sliding context limits.'),
-        sectionTitle('Streaming Protocols: Server-Sent Events vs WebSockets'),
-        p('LLMs generate output sequentially in tokens. Waiting for full response generation introduces perceived latencies of 5–15 seconds. While WebSockets provide bidirectional full-duplex communication, they introduce stateful connection overhead. Server-Sent Events (SSE) operate over standard HTTP/1.1 or HTTP/2 connections, utilizing unidirectional text streaming (text/event-stream). SSE is natively supported by modern browsers via the Streams API and offers automatic reconnection and lower proxy overhead, making it the superior architectural choice for unidirectional AI response delivery.'),
-        sectionTitle('Latent Diffusion Models for Image Synthesis'),
-        p('Text-to-image synthesis has transitioned from Generative Adversarial Networks (GANs) to Diffusion Models, which iteratively denoise Gaussian noise conditioned on text embeddings. FLUX.1 represents a premier modern diffusion architecture offering superior prompt adherence, photorealistic lighting, and rapid synthesis. Conditioning prompts with curated stylistic modifiers and mapping pixel dimensions to exact aspect ratios ensures aesthetic consistency without paid enterprise dependencies.'),
-        caption('Table 2: Comparison of common conversational & generative approaches'),
-        createReportTable(
-          ['Approach', 'Primary Purpose', 'Key Limitations', 'NexoAI Architecture'],
-          [
-            ['Static Polling Chatbot', 'Batch Q&A interaction', 'High latency; freezes UI; no progressive feedback', 'SSE streaming + typewriter pacing'],
-            ['Client-Side API Integration', 'Direct browser SDK calls', 'Exposes API keys in DevTools; vulnerable to theft', 'Secure backend proxy with .env isolation'],
-            ['Text-Only Chat Assistant', 'Dialogue and answering', 'Cannot produce visual graphics or concept art', 'Unified FLUX.1 diffusion synthesis'],
-            ['Heavy SPA Frameworks', 'React/Angular applications', 'Massive bundle sizes (>5MB); slow mobile startup', 'Vanilla HTML/CSS/ES6+ (<50KB footprint)']
-          ],
-          [20, 25, 30, 25]
-        ),
+          // ---------------- 05. LITERATURE REVIEW ----------------
+          chapterHeading('05. Literature Review / Background Study'),
+          p('Modern conversational web applications combine instruction-tuned large language models, real-time streaming transport protocols, latent diffusion pipelines, and resilient client state storage. Rather than training domain-specific neural networks from scratch, lightweight web architectures invoke hosted foundation models over HTTPS while focusing on perceived latency, context structuring, security boundaries, and interface responsiveness [1].'),
 
-        pageBreak(),
+          subHeading('Large Language Models, Personas & Grounding'),
+          p('Transformer-based instruction-following models [8] process sequences of alternating user and model turns alongside a system instruction that governs persona, tone, and formatting rules [1]. Passing structured turn history and inline base64 media parts on each request allows the model to resolve follow-up refinements and analyze attached documents without stateful server memory. Coupling the model with search grounding tools mitigates knowledge cutoff limitations for time-sensitive queries.'),
 
-        // ---------------- PAGE 10: 06. SYSTEM DESIGN ----------------
-        chapterTitle('06. System Design'),
-        sectionTitle('System Architecture'),
-        p('NexoAI follows a high-performance, decoupled client-server architecture. The browser client is responsible for DOM rendering, theme switching, input debouncing, typewriter buffering, and LocalStorage persistence. The Express.js backend acts as an authenticated security gateway that verifies input schemas, enforces rate limits, manages API keys, and routes requests to Google Gemini or the FLUX.1 diffusion engine.'),
-        caption('Figure 1: High-level architecture of NexoAI (Client-Server Pipeline)'),
-        p('[ Web Client: HTML5 / CSS3 / ES6+ JS ] <===(HTTP / SSE)===> [ Express.js Backend: Validation & RateLimiter ]\n                                                          |                     |\n                                               [ Google Gemini 2.5 Flash ]   [ FLUX.1 Diffusion ]', { alignment: AlignmentType.CENTER, bold: true, size: 20 }),
-        sectionTitle('Workflow Stages'),
-        bullet('User submits prompt or toggles Image Mode (Alt+I). Input intent router identifies whether prompt is text reasoning or visual synthesis.', 'Stage 1 – User Input & Intent Detection: '),
-        bullet('Frontend verifies prompt validity, clears textarea, renders user bubble, and mounts an assistant placeholder (typing cursor or shimmer skeleton).', 'Stage 2 – Client Validation & Placeholder Insertion: '),
-        bullet('Backend receives payload, validates schema via middleware, enforces sliding-window rate limit, and authorizes request.', 'Stage 3 – Secure Server Routing: '),
-        bullet('Express service streams tokens from Gemini via SSE or fetches binary diffusion buffer from FLUX.1.', 'Stage 4 – AI Model Processing: '),
-        bullet('Client drains token queue smoothly (~18ms interval) with syntax-highlighted code cards or renders responsive image card.', 'Stage 5 – Typewriter Pacing & DOM Rendering: '),
-        caption('Table 3: Architectural modules of NexoAI'),
-        createReportTable(
-          ['Module Name', 'File Location', 'Functional Responsibility'],
-          [
-            ['UI & Event Controller', 'public/js/ui.js, app.js', 'Manages DOM tree, sidebar, modals, toasts, and keyboard shortcuts.'],
-            ['Chat & Stream Engine', 'public/js/chat.js', 'Handles SSE reader loop, typewriter queue, image rendering, and abort.'],
-            ['History & Storage', 'public/js/history.js', 'LocalStorage persistence, auto-titling, grouping, and export/import.'],
-            ['Markdown & Code Card', 'public/js/markdown.js', 'Custom AST parser, language detection, dark card styling, and XSS sanitization.'],
-            ['Backend Chat Router', 'server/routes/chat.js', 'SSE streaming endpoint, status check, and Gemini SDK invocation.'],
-            ['Image Synthesis Router', 'server/routes/image.js', 'FLUX.1 synthesis endpoint with aspect ratio and style parsing.']
-          ],
-          [25, 30, 45]
-        ),
+          subHeading('Streaming Delivery, Diffusion & Client State'),
+          p('Monolithic HTTP POST requests leave users staring at blank screens until complete generation finishes. Streaming token chunks over Server-Sent Events (SSE) using standard HTTP headers reduces time-to-first-byte and enables immediate user cancellation via AbortSignal [6]. Similarly, modern text-to-image synthesis relies on latent diffusion models such as FLUX.1 [3] to render coherent visual artwork from enhanced prompts. On the client, localStorage provides fast synchronous persistence for conversation trees, while sessionStorage isolates ephemeral session keys from permanent disk storage [7].'),
 
-        pageBreak(),
+          createStyledTable(
+            ['Approach', 'Typical Role', 'Trade-off', 'Choice in NexoAI'],
+            [
+              ['Full-framework SPA', 'React/Next apps with bundlers', 'High build complexity and larger client bundle', 'Vanilla HTML5, CSS3 & ES6+ modules served by Express'],
+              ['Non-streaming POST', 'Simple form queries', 'Longer wait before first visible character', 'SSE stream from /api/chat with ~18ms typewriter pacing'],
+              ['Server-backed DB', 'Multi-user cloud accounts', 'Requires database setup, auth & migrations', 'Browser localStorage with auto-pruning & JSON export/import'],
+              ['Client-side API calls', 'Quick browser demos', 'Exposes secret API key in network inspector', 'Server-side @google/genai proxy using .env isolation'],
+              ['Text-only chatbot', 'Q&A dialogue only', 'Cannot create visual concepts or diagrams', 'Unified FLUX.1 diffusion pipeline with Sharp auto-cropping']
+            ],
+            [20, 23, 27, 30]
+          ),
+          figureCaption('Table 2: Comparison of conversational web chatbot approaches'),
 
-        // ---------------- PAGE 11: 06. SYSTEM DESIGN CONTD ----------------
-        chapterTitle('06. System Design (Continued)'),
-        sectionTitle('Configuration & Secret Management'),
-        p('All sensitive operational parameters, specifically the GEMINI_API_KEY and port configuration, are strictly loaded from a secure server-side .env file using dotenv. The client never receives or stores permanent credentials. For demonstration flexibility, users may optionally supply an ephemeral tab session key, which resides strictly in volatile memory and is never written to LocalStorage.'),
-        sectionTitle('Data Flow Diagrams (DFD)'),
-        p('Data Flow Diagrams visually delineate the path of information from user input through validation, server processing, external API calls, and final UI rendering.'),
-        subSectionTitle('DFD Level 0 – Context Diagram'),
-        caption('Figure 2: DFD Level 0 – Context Diagram'),
-        p('[ User ] <==== (Prompt / Command) ====> ( Process 0: NexoAI ) <==== (Inference / Buffer) ====> [ AI Cloud Services ]', { alignment: AlignmentType.CENTER, bold: true }),
-        subSectionTitle('DFD Level 1 – Interaction & Synthesis Flow'),
-        caption('Figure 3: DFD Level 1 – Interaction & Synthesis Flow'),
-        p('[ 1.0 Client Input & Intent ] ---> [ 2.0 Security Proxy & Rate Limiter ] ---> [ 3.0 Model Inference (SSE / FLUX.1) ] ---> [ 4.0 Paced Rendering & Storage ]', { alignment: AlignmentType.CENTER, bold: true }),
+          // ---------------- 06. SYSTEM DESIGN ----------------
+          chapterHeading('06. System Design'),
+          p('NexoAI implements a two-tier decoupled client-server architecture. The browser loads modular static assets from Express, manages grouped conversations in localStorage, buffers streamed chunks through a typewriter queue, and dispatches validated requests to /api/chat or /api/image/generate. Express enforces IP rate limits and request schemas, injects secure .env credentials, invokes Google Gemini or FLUX.1, and streams responses back to the browser.'),
 
-        pageBreak(),
+          subHeading('System Architecture'),
+          imgFig1,
+          figureCaption('Figure 1: High-level architecture of NexoAI'),
 
-        // ---------------- PAGE 12: 06. SYSTEM DESIGN ADVANTAGES ----------------
-        chapterTitle('06. System Design (Continued)'),
-        sectionTitle('Key Architectural Advantages'),
-        p('The structural organization of NexoAI affords several distinct advantages over standard chatbot implementations:'),
-        bullet('By coupling SSE chunks with an adaptive token pacing queue (~18ms interval), the user experiences a fluid, authentic human-like typing rhythm rather than abrupt text blocks or visual flickering.', 'Organic Typewriter Streaming: '),
-        bullet('Integrated AbortController propagates cancellation signals to the active network stream. Aborting halts upstream Gemini token generation immediately, conserving bandwidth and API quota while preserving all partially generated text.', 'Immediate Upstream Cancellation: '),
-        bullet('Users seamlessly switch between complex software engineering, essay brainstorming, and high-definition diffusion image synthesis inside one single conversational thread.', 'Unified Multi-Modal Workflow: '),
-        bullet('Constructed without heavy frontend frameworks (React, Angular, Vue, or Tailwind), enabling instantaneous initial page loads (<100ms) and minimal mobile memory consumption.', 'Zero-Dependency Client Footprint: '),
-        bullet('Features IP-based sliding-window rate limiters, strict payload validation schemas, XSS sanitization, and isolated .env credential protection.', 'Enterprise Defense-in-Depth: '),
-        bullet('Built-in QuotaExceededError handling automatically detects browser storage saturation and auto-prunes the oldest unpinned conversations, ensuring the active chat never fails to save.', 'Storage Quota Resilience: '),
-        bullet('Full support for keyboard navigation (Ctrl+K, Ctrl+B, Alt+I, Esc), ARIA live regions, and automated reduced-motion preferences.', 'Accessibility & Responsive Design: '),
+          subHeading('Workflow'),
+          numberedItem(1, 'Session & Input Preparation: ', 'The user enters a prompt, optionally attaches PDFs/images, selects an AI persona, or toggles Web Search / Image Mode (Alt+I). On the first turn, HistoryManager auto-generates a concise conversation title and persists it in localStorage.'),
+          numberedItem(2, 'Intent Routing & Request Dispatch: ', 'chat.js detects image commands (/image or Image Mode) vs conversational queries. For chats, it slices recent turns up to maxTurns, attaches an AbortController signal, swaps Send to Stop, and sends POST /api/chat.'),
+          numberedItem(3, 'Server Validation, Rate Limiting & Inference: ', 'Express middleware verifies IP limits (60/min chat, 20/min image) and validates schemas. gemini.js streams chunks via ai.models.generateContentStream (with automatic fallback to gemini-3.5-flash-lite on 503 overload), while image.js synthesizes FLUX.1 JPEG buffers cropped cleanly via sharp.'),
+          numberedItem(4, 'Client Rendering & Completion: ', 'Incoming SSE chunks fill a character queue drained every ~18ms through MarkdownRenderer (rendering dark code cards and sanitized links). Image responses populate interactive cards with Lightbox zoom and HD download, updating localStorage upon completion or clean abort.'),
 
-        pageBreak(),
+          subHeading('Modules Used'),
+          createStyledTable(
+            ['Module', 'Technology / File', 'Role'],
+            [
+              ['Chat Interface & Themes', 'HTML5, CSS3 (public/index.html, css/style.css, themes.css, responsive.css)', 'Provides collapsible sidebar, welcome screen, persona menu, image mode bar, modals, and Dark/Light/System themes.'],
+              ['Client Controllers', 'Vanilla ES6+ JS (public/js/app.js, chat.js, ui.js)', 'Orchestrates events, shortcuts, SSE stream parsing, 18ms typewriter pacing, file attachments, and AbortController stop.'],
+              ['History & Markdown', 'ES6+ JS (public/js/history.js, markdown.js, settings.js)', 'Manages localStorage grouping/export/import with quota auto-pruning, sessionStorage keys, and XSS-safe Markdown cards.'],
+              ['Express Gateway & Security', 'Node.js, Express (server.js, middleware/rateLimit.js, validateChat.js, validateImage.js)', 'Enforces CORS, trust-proxy IP rate limiting, payload schemas, and mounts /api/chat, /api/image, and /api/health.'],
+              ['AI & Diffusion Services', '@google/genai, Sharp, dotenv (server/services/gemini.js, image.js)', 'Connects to Google Gemini (personas, search grounding, vision, 503 fallback) and FLUX.1 diffusion with Sharp cropping.']
+            ],
+            [22, 34, 44]
+          ),
+          figureCaption('Table 3: Modules of NexoAI'),
 
-        // ---------------- PAGE 13: 07. TECHNOLOGIES USED ----------------
-        chapterTitle('07. Technologies Used'),
-        sectionTitle('Frontend Stack'),
-        bullet('Semantic markup featuring CSS Custom Properties (variables), glassmorphism floating input containers, responsive flex/grid layouts, and mobile slide-over drawers.', 'HTML5 & CSS3: '),
-        bullet('Object-oriented controllers (ChatController, UIController, ChatHistoryManager, MarkdownRenderer) utilizing ES modules.', 'Modular JavaScript (ES6+): '),
-        bullet('Tokenizes headers, bold, italics, blockquotes, ordered/unordered lists, code snippets, and fenced code blocks with XSS protocol sanitization.', 'Custom Markdown Parser: '),
-        sectionTitle('Backend Stack'),
-        bullet('Event-driven asynchronous runtime executing the application server.', 'Node.js (v18+ LTS): '),
-        bullet('Robust web framework serving static client assets and routing REST endpoints (/api/chat, /api/image).', 'Express.js (v4.21+): '),
-        bullet('In-memory rate limiting middleware enforcing 30 req/min for conversational chat and 20 req/min for image generation.', 'Sliding-Window Rate Limiter: '),
-        sectionTitle('AI Engine & Cloud Services'),
-        bullet('Official unified SDK interfacing with gemini-2.5-flash via HTTP SSE streams with system instruction personas.', 'Google Gen AI SDK (@google/genai): '),
-        bullet('State-of-the-art latent diffusion model generating high-resolution binary JPEG buffers with aspect ratio mapping and style modifiers.', 'FLUX.1 Diffusion Engine: '),
-        caption('Table 4: Hardware and software requirements specification'),
-        createReportTable(
-          ['Category', 'Component', 'Minimum Requirement'],
-          [
-            ['Hardware', 'Processor', 'Intel Core i3 / AMD Ryzen 3 or higher'],
-            ['Hardware', 'Memory (RAM)', '4 GB minimum (8 GB recommended)'],
-            ['Hardware', 'Disk Storage', '500 MB free space for runtime and source'],
-            ['Hardware', 'Network', 'Active broadband Internet connection'],
-            ['Software', 'Operating System', 'Windows 10/11, macOS, or Linux'],
-            ['Software', 'JavaScript Runtime', 'Node.js v18.0.0 or higher'],
-            ['Software', 'Package Manager', 'npm v9.0.0 or higher'],
-            ['Software', 'Web Browser', 'Google Chrome, Mozilla Firefox, Microsoft Edge']
-          ],
-          [25, 30, 45]
-        ),
+          subHeading('Data Flow Diagram'),
+          minorHeading('DFD Level 0 – Context Diagram'),
+          imgFig2,
+          figureCaption('Figure 2: DFD Level 0 – Context Diagram'),
 
-        pageBreak(),
+          minorHeading('DFD Level 1 – Streaming Chat, Image & History Flow'),
+          imgFig3,
+          figureCaption('Figure 3: DFD Level 1 – Streaming Chat, Image & History Flow'),
 
-        // ---------------- PAGE 14: 08. IMPLEMENTATION ----------------
-        chapterTitle('08. Implementation'),
-        sectionTitle('Implementation Overview'),
-        p('The application is launched locally via npm start running on development port 3000. When the user navigates to http://localhost:3000, the server serves the optimized assets from the /public directory. Chat controllers bind DOM listeners, initialize LocalStorage sessions, and establish health checks via GET /api/chat/status.'),
-        sectionTitle('Conversational & Diffusion Synthesis Interaction'),
-        p('NexoAI implements automatic intent routing. If the user submits conversational questions or code queries, the payload is serialized and posted to /api/chat. If the user activates Image Mode or prefixes their message with /image, the client routes the request to /api/image/generate.'),
-        caption('Figure 4: Illustrative multi-modal conversational interaction'),
-        p('USER: "/image A cybernetic neon lotus flower floating in dark water, 16:9 cinematic"\nASSISTANT: [ Shimmer Skeleton Loading... ] ===> [ FLUX.1 16:9 HD Artwork ] [Zoom Lightbox] [Download HD]', { alignment: AlignmentType.CENTER, bold: true, size: 21 }),
-        p('During text generation, incoming SSE tokens are pushed to a ring queue and drained at 18ms intervals. Code blocks are automatically formatted into dark syntax cards with dedicated "Copy Code" buttons. During image generation, a shimmer skeleton card with an animated spinner appears until the base64 JPEG data URI is loaded.'),
+          subHeading('End-to-End Execution Flowchart'),
+          p('Figure 4 illustrates the complete decision logic executed by NexoAI from application initialization through dual-mode routing (Text/Multimodal Chat vs Diffusion Image Synthesis) and persistent history updates.'),
+          imgFig4,
+          figureCaption('Figure 4: End-to-End User Request & Synthesis Flowchart'),
 
-        pageBreak(),
+          subHeading('Advantages'),
+          bullet('Zero frontend build overhead: Runs cleanly using native HTML5, CSS3, and ES6+ modules with sub-second startup.', ''),
+          bullet('Credential isolation: Server .env keeps GEMINI_API_KEY private; optional user keys remain isolated in tab sessionStorage.', ''),
+          bullet('Adaptive typewriter streaming & abort: Delivers smooth ~18ms character pacing with immediate upstream AbortSignal cancellation.', ''),
+          bullet('Unified multimodal experience: Combines coding/study personas, live Google Search, PDF/photo analysis, and FLUX.1 art generation in one thread.', ''),
+          bullet('Security & quota resilience: Defends against XSS, IP flooding, malformed payloads, and localStorage quota errors automatically.', ''),
 
-        // ---------------- PAGE 15: 09. TESTING AND EVALUATION ----------------
-        chapterTitle('09. Testing and Evaluation'),
-        p('To verify robustness, security, and performance, NexoAI was subjected to a comprehensive automated test suite utilizing Node.js\'s native test runner (node --test). A total of 54 unit and integration tests were authored and verified with a 100% pass rate.'),
-        caption('Table 5: Functional test cases and verification results'),
-        createReportTable(
-          ['Test ID', 'Test Target', 'Expected Behavior', 'Observed Result'],
-          [
-            ['TC-01', 'Gemini SSE Streaming', 'Chunks accumulate smoothly; stream terminates cleanly on done:true.', 'Pass (Tokens buffered and paced at 18ms)'],
-            ['TC-02', 'Response Abort', 'User Stop action terminates stream; preserves partial content without errors.', 'Pass (No unhandled exceptions; status 200)'],
-            ['TC-03', 'FLUX.1 Image Synthesis', 'Synthesizes base64 JPEG with valid dimension mapping for all aspect ratios.', 'Pass (Accurate dimensions: 1:1, 16:9, etc.)'],
-            ['TC-04', 'Rate Limiting Middleware', 'Allows requests within limits; rejects excessive calls with HTTP 429.', 'Pass (Rate headers set; 429 enforced)'],
-            ['TC-05', 'Chat Request Validation', 'Rejects missing messages, empty content, or oversized payloads with HTTP 400.', 'Pass (Rejection schema verified)'],
-            ['TC-06', 'XSS Sanitization', 'Neutralizes malicious HTML tags and scripts inside code and markdown links.', 'Pass (Strict entity escaping verified)'],
-            ['TC-07', 'LocalStorage Multi-Chat', 'Maintains grouped chats, pinning, renaming, and auto-generates titles.', 'Pass (Persistent state restored)'],
-            ['TC-08', 'Storage Quota Resilience', 'Auto-prunes oldest unpinned chat upon browser QuotaExceededError.', 'Pass (Emergency cleanup active)']
-          ],
-          [10, 25, 40, 25]
-        ),
-        p('All automated test suites execute in approximately 240 milliseconds, confirming high test velocity and continuous integration readiness.'),
+          // ---------------- 07. TECHNOLOGIES USED ----------------
+          chapterHeading('07. Technologies Used'),
+          p([
+            { text: 'Frontend – HTML5, CSS3, and ES6+ JavaScript: ', bold: true },
+            { text: 'public/index.html defines the semantic layout, persona selector, attachment pills, image mode bar, and modals. public/css/themes.css, style.css, and responsive.css implement glassmorphism floating bars, responsive mobile drawers, and reduced-motion accessibility. Modular scripts under public/js/ manage state, SSE streaming, Markdown parsing, and localStorage archives [4], [5], [7].' }
+          ]),
+          p([
+            { text: 'Backend – Node.js and Express.js: ', bold: true },
+            { text: 'server.js initializes Express (4.21.2), configures trusted proxy and CORS policies, parses JSON payloads up to 25MB (for PDF/image attachments), serves public/, and mounts API routers under /api/chat and /api/image [2], [3].' }
+          ]),
+          p([
+            { text: 'AI SDK, Image Pipeline & Configuration: ', bold: true },
+            { text: 'package.json declares @google/genai (3.6.1), express (4.21.2), dotenv (16.4.7), cors (2.8.5), and sharp (0.35.5) [1]. gemini.js defaults to gemini-2.5-flash with automatic fallback to gemini-3.5-flash-lite, while image.js connects to FLUX.1 diffusion and uses Sharp to crop watermark padding cleanly. Development and verification use Visual Studio Code, Node.js v18+ test runner (node --test), and modern browsers.' }
+          ]),
 
-        pageBreak(),
+          subHeading('Requirement Specification'),
+          createStyledTable(
+            ['Category', 'Component', 'Requirement'],
+            [
+              ['Hardware', 'Processor', 'Dual-core or quad-core x86_64 processor (Intel Core i5 or equivalent recommended)'],
+              ['Hardware', 'RAM', '4 GB minimum; 8 GB or above recommended for browser, Node runtime & image buffers'],
+              ['Hardware', 'Storage', 'Disk space for source files and node_modules dependencies (~150 MB)'],
+              ['Hardware', 'Network', 'Active internet connection for Google Gemini API and FLUX.1 diffusion synthesis'],
+              ['Software', 'Operating System', 'Windows 10/11, macOS, or Linux'],
+              ['Software', 'Runtime & Dependencies', 'Node.js v18+ with express, @google/genai, sharp, cors, and dotenv'],
+              ['Software', 'AI Credential', 'Valid GEMINI_API_KEY in server .env file (plus optional POLLINATIONS_API_KEY)'],
+              ['Software', 'Tools', 'Code editor (VS Code), terminal shell, and modern web browser']
+            ],
+            [18, 28, 54]
+          ),
+          figureCaption('Table 4: Hardware and software requirements'),
 
-        // ---------------- PAGE 16: 10. RESULTS AND DISCUSSION ----------------
-        chapterTitle('10. Results and Discussion'),
-        sectionTitle('Results'),
-        p('The deployed NexoAI application successfully achieves sub-second initial token streaming latency and human-like typing pacing. Across rigorous stress tests, conversational memory reliably tracks multi-turn dialogs up to the configured 20-turn threshold. The integrated FLUX.1 diffusion pipeline synthesizes full 512x512 and 768x432 artwork buffers within 3–6 seconds without requiring paid client-side API tiers.'),
-        sectionTitle('Key Findings'),
-        bullet('Raw SSE chunks arrive in sporadic bursts. Buffering chunks into a character queue rendered at ~18ms intervals creates an exceptionally comfortable reading experience.', 'Client-Side Pacing Dramatically Improves UX: '),
-        bullet('Relaying Gemini and diffusion calls through an Express middleware layer completely prevents client credential theft and enforces IP rate quotas.', 'Server-Side Proxy Secures Infrastructure: '),
-        bullet('Eschewing heavy frontend frameworks resulted in a minified application footprint under 50KB, ensuring instant mobile and desktop responsiveness.', 'Vanilla Web Technologies Provide Superior Speed: '),
-        sectionTitle('Limitations'),
-        bullet('Like all foundation LLMs, the underlying model may occasionally hallucinate factual citations; users are encouraged to verify critical technical claims.', 'Hallucination Potential: '),
-        bullet('Latency and uptime are partially contingent upon upstream Google GenAI cloud service health.', 'Third-Party Model Availability: '),
-        sectionTitle('Project Repository Link'),
-        p('The complete open-source code, automated tests, and configuration guides are published at:'),
-        p('GitHub: https://github.com/gitgaurav-web/NexoAi', { bold: true, color: '1A73E8' }),
+          // ---------------- 08. IMPLEMENTATION ----------------
+          chapterHeading('08. Implementation'),
+          p('The codebase is cleanly organized into server.js, package.json, .env.example, public/ (assets, css, js, index.html), server/ (routes, services, middleware), and test/ (6 automated test suites). Executing npm start runs node server.js on http://localhost:3000.'),
 
-        pageBreak(),
+          subHeading('Server Streaming, Validation & Error Handling'),
+          p('In server/routes/chat.js, POST /api/chat applies a 60 req/min rate limiter and validateChatRequest (checking role sequences, message lengths up to 30,000 chars, attachment sizes up to 25MB, model regex, and maxTurns bounds). It configures SSE headers (text/event-stream, Cache-Control: no-cache, no-transform) and wires res.on("close") to an AbortController passed directly into the @google/genai SDK config. On temporary 503 overload errors before streaming starts, gemini.js automatically falls back to gemini-3.5-flash-lite. Similarly, POST /api/image/generate applies a 20 req/min limiter and validateImageRequest before fetching FLUX.1 buffers cropped via Sharp.'),
 
-        // ---------------- PAGE 17: 11. CONCLUSION ----------------
-        chapterTitle('11. Conclusion'),
-        p('NexoAI establishes a robust, highly capable, and secure conversational artificial intelligence platform that unites cutting-edge Large Language Models with Latent Diffusion image synthesis. By replacing rigid catalogue lookups and static chat interfaces with an adaptive streaming typewriter pipeline, customizable aspect ratios, and intelligent intent parsing, NexoAI demonstrates how modern web applications can deliver multi-modal AI capabilities cleanly and securely.'),
-        p('The project successfully fulfilled all primary and specific objectives, verifying that enterprise-grade security, rapid responsiveness, and elegant user interfaces can be achieved using lightweight vanilla frontend architectures paired with an Express.js backend gateway.'),
-        sectionTitle('Future Work'),
-        bullet('Integrate Web Speech API (SpeechRecognition and SpeechSynthesis) for hands-free bidirectional voice conversations.', 'Voice Interaction Subsystem: '),
-        bullet('Allow users to upload PDF documents, spreadsheets, and diagrams for contextual semantic question-answering.', 'Document & Multimodal PDF Analysis: '),
-        bullet('Provide optional end-to-end encrypted database sync (e.g., PostgreSQL / Supabase) for multi-device history access.', 'Cross-Device Cloud Synchronization: '),
-        bullet('Incorporate mask-based image editing tools allowing users to modify specific regions of generated diffusion artwork.', 'Fine-Grained Prompt Inpainting: '),
+          subHeading('Client Chat Management, Streaming & Multimodal UI'),
+          p('In public/js/history.js, conversations persist under nexo_conversations in localStorage with automatic pruning of untouched empty chats and QuotaExceededError recovery. Users can pin chats, search keywords in real time, rename inline, export as JSON or TXT, and import validated archives (≤2MB). During streaming, chat.js drains SSE tokens at ~18ms intervals through MarkdownRenderer, which escapes HTML entities, validates link protocols, and builds dark syntax-highlighted code cards with a 1-click Copy Code button. Figure 5 and Figure 6 show live browser captures of NexoAI running on http://localhost:3000/.'),
 
-        pageBreak(),
+          imgFig5,
+          figureCaption('Figure 5: Welcome screen, persona selector, and sidebar chat management view on http://localhost:3000/'),
 
-        // ---------------- PAGE 18: 12. REFERENCES ----------------
-        chapterTitle('12. References'),
-        bullet('Google, "Gemini API Documentation & SDK Reference," Google AI for Developers, 2026. Available: https://ai.google.dev/gemini-api/docs', '1. '),
-        bullet('Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, L., and Polosukhin, I., "Attention Is All You Need," Advances in Neural Information Processing Systems (NeurIPS), 2017.', '2. '),
-        bullet('Black Forest Labs, "FLUX.1 Text-to-Image Diffusion Models," Technical Report & Model Specifications, 2024. Available: https://blackforestlabs.ai', '3. '),
-        bullet('Node.js Foundation, "Node.js v18+ LTS Architecture & Asynchronous Event Loop Documentation," 2026. Available: https://nodejs.org/docs/', '4. '),
-        bullet('Express.js Community, "Express: Fast, Unopinionated, Minimalist Web Framework for Node.js," 2026. Available: https://expressjs.com/', '5. '),
-        bullet('Mozilla Developer Network (MDN), "Server-Sent Events (SSE) & Streams API Specification," MDN Web Docs, 2026. Available: https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events', '6. '),
-        bullet('Open Web Application Security Project (OWASP), "Top 10 Security Guidelines for LLM Applications and REST APIs," OWASP Foundation, 2025.', '7. '),
-        bullet('Ricci, F., Rokach, L., and Shapira, B. (eds.), Recommender Systems Handbook, Springer, 2022.', '8. '),
+          imgFig6,
+          figureCaption('Figure 6: Multi-turn conversation, context recall, and syntax-highlighted code card in browser'),
 
-        pageBreak(),
+          // ---------------- 09. TESTING AND EVALUATION ----------------
+          chapterHeading('09. Testing and Evaluation'),
+          p('NexoAI was verified using both automated unit/integration test suites (61 tests via npm test using Node.js node --test, all passing in ~5 seconds) and live end-to-end browser execution on http://localhost:3000/.'),
 
-        // ---------------- PAGE 19: 13. APPENDIX ----------------
-        chapterTitle('13. Appendix – Project Details'),
-        createReportTable(
-          ['Field', 'Details'],
-          [
-            ['Project Title', 'NexoAI – AI-Powered Multi-Modal Conversational & Diffusion Synthesis Chatbot'],
-            ['Student Name', 'GAURAV'],
-            ['USN / Roll No', '1SB24CS071'],
-            ['Department', 'Department of Computer Science and Engineering'],
-            ['Guide / Supervisor', 'Dr. KARTHIKA (Assistant Professor)'],
-            ['Institution', 'College of Engineering and Technology'],
-            ['Project Type', 'Full-Stack Multi-Modal AI Web Application'],
-            ['Primary Technologies', 'HTML5, CSS3, ES6+ JavaScript, Node.js, Express.js, Google Gemini API, FLUX.1 Diffusion Engine'],
-            ['Security Features', 'Sliding-window rate limiting, input validation schemas, .env key isolation, XSS escaping'],
-            ['Automated Tests', '54 Unit and Integration Tests (100% Pass Rate via npm test)'],
-            ['Open-Source Repository', 'https://github.com/gitgaurav-web/NexoAi'],
-            ['Date of Submission', '30/11/2026']
-          ],
-          [32, 68]
-        )
-      ]
-    }
-  ]
-});
+          createStyledTable(
+            ['Test ID', 'Input / Action', 'Expected Behavior', 'Observed Result'],
+            [
+              ['TC-01', 'Send a prompt via POST /api/chat', 'Server validates schema, streams Gemini chunks over SSE, and completes cleanly on done:true', 'Pass — Real-time SSE stream and ~18ms typewriter rendering succeeded'],
+              ['TC-02', 'Pin, rename, search, and delete chats', 'Pinned chats sort first; search filters titles/messages; inline rename and delete persist', 'Pass — Sidebar grouping and localStorage state updated accurately'],
+              ['TC-03', 'Multi-turn context recall follow-up', 'Prior turns sent in payload so model recalls earlier phrase ("Quantum Phoenix 2026")', 'Pass — Context retained and reflected in JavaScript code card (Figure 6)'],
+              ['TC-04', 'Click Stop button mid-stream', 'AbortController aborts fetch and upstream SDK; partial response is preserved cleanly', 'Pass — Generation stopped immediately without orphaned errors'],
+              ['TC-05', 'Send /image prompt or toggle Image Mode', 'validateImageRequest checks ratio/style; FLUX.1 returns cropped JPEG in image card', 'Pass — Rendered interactive card with Lightbox zoom and HD download'],
+              ['TC-06', 'Malicious Markdown & XSS payloads', 'HTML tags escaped; dangerous javascript:/data: URLs neutralized; code blocks isolated', 'Pass — 11 Markdown & XSS tests passed with zero script execution'],
+              ['TC-07', 'Exceed IP rate limit or invalid payload', 'Rate limiter returns HTTP 429 with Retry-After; schema validator returns HTTP 400', 'Pass — Verified across 24 middleware unit tests in rateLimit & validateChat'],
+              ['TC-08', 'Abrupt SSE drop & import size >2MB', 'SSE parser throws incomplete stream error; history import rejects >2MB or bad JSON', 'Pass — Verified cleanly in streaming.test.js and history.test.js']
+            ],
+            [11, 27, 34, 28]
+          ),
+          figureCaption('Table 5: Functional and automated test cases'),
 
-Packer.toBuffer(doc).then((buffer) => {
-  fs.writeFileSync('NexoAI_College_Project_Report.docx', buffer);
-  console.log('NexoAI_College_Project_Report.docx created successfully! Size:', buffer.length, 'bytes');
-}).catch(err => {
-  console.error('Error creating docx:', err);
+          p([
+            { text: 'Evaluation Note: ', bold: true },
+            { text: 'Automated verification covers 61 deterministic unit and integration assertions across ChatHistoryManager, MarkdownRenderer, createRateLimiter, SSE stream parsing, validateChatRequest, and validateImageRequest, supplemented by live browser UI verification.' }
+          ]),
+
+          // ---------------- 10. RESULTS AND DISCUSSION ----------------
+          chapterHeading('10. Results and Discussion'),
+          p('The NexoAI prototype operates reliably end-to-end on http://localhost:3000, uniting Google Gemini 2.5 Flash text/multimodal reasoning with FLUX.1 diffusion image synthesis. Multi-turn conversations retain context accurately across turns, sidebar controls organize chats chronologically with instant search and export/import, and all 61 automated test assertions pass consistently.'),
+
+          subHeading('Key Findings'),
+          bullet('Buffering bursty SSE tokens into an ~18ms client typewriter queue with AbortController cancellation significantly improves reading comfort and user control.', 'Paced SSE with AbortController improves UX: '),
+          bullet('Isolating GEMINI_API_KEY inside server .env and isolating optional user keys inside tab sessionStorage prevents credential leakage in shared browsers.', 'Server & session isolation secures secrets: '),
+          bullet('Validating all chat/image schemas, escaping HTML entities, and enforcing sliding-window rate limits protects server stability without slowing valid traffic.', 'Defense-in-depth middleware prevents abuse: '),
+          bullet('Auto-pruning untouched empty sessions and oldest unpinned chats on QuotaExceededError keeps browser persistence dependable.', 'Quota-resilient storage prevents data loss: '),
+
+          subHeading('Limitations'),
+          bullet('Local prototype design: Operates without user accounts, server-side database storage, or distributed Redis rate limiting.', 'Local prototype scope: '),
+          bullet('Browser-bound storage: Chat history lives inside the active browser origin\'s localStorage.', 'Browser-bound persistence: '),
+          bullet('External API dependency: Requires active internet access, valid Gemini API quota, and upstream Pollinations FLUX.1 availability.', 'External service dependency: '),
+
+          subHeading('Project Link'),
+          p([
+            { text: 'Repository: ', bold: true },
+            { text: 'https://github.com/gitgaurav-web/NexoAi.git (Local prototype deployment at http://localhost:3000)' }
+          ]),
+
+          // ---------------- 11. CONCLUSION ----------------
+          chapterHeading('11. Conclusion'),
+          p('NexoAI demonstrates a complete, production-inspired multi-modal AI web application built cleanly with Node.js, Express, vanilla HTML5/CSS3/ES6+ JavaScript, the Google Gemini API, and FLUX.1 diffusion synthesis. It delivers smooth SSE streaming with immediate abort control, multi-turn context recall, multimodal PDF/photo analysis, customizable AI image generation, syntax-highlighted code cards, and resilient localStorage chat management.'),
+          p('By combining lightweight zero-framework frontend engineering with strong backend validation, rate limiting, and 61 automated tests, NexoAI provides a solid, maintainable foundation for academic presentation and future cloud expansion.'),
+
+          subHeading('Future Work'),
+          bullet('Add optional encrypted server-side persistence and user authentication (e.g., PostgreSQL / OAuth) for cross-device history sync.', ''),
+          bullet('Deploy to a production cloud platform over HTTPS backed by Redis distributed rate limiting.', ''),
+          bullet('Integrate Web Speech API (Speech-to-Text and Text-to-Speech) for hands-free voice interactions.', ''),
+          bullet('Expand client-side image tooling with prompt inpainting, variations, and side-by-side comparison.', ''),
+
+          // ---------------- 12. REFERENCES ----------------
+          chapterHeading('12. References'),
+          numberedItem(1, '', 'Google, "Gemini API Documentation & Google Gen AI SDK (@google/genai)," Google AI for Developers. Available: https://ai.google.dev/gemini-api/docs'),
+          numberedItem(2, '', 'Node.js Foundation, "Node.js Documentation," OpenJS Foundation. Available: https://nodejs.org/docs/'),
+          numberedItem(3, '', 'Black Forest Labs, "FLUX.1 Text-to-Image Diffusion Models," Technical Overview. Available: https://blackforestlabs.ai/'),
+          numberedItem(4, '', 'Express.js, "Express 4.x API Reference." Available: https://expressjs.com/'),
+          numberedItem(5, '', 'MDN Web Docs, "Server-Sent Events (Using server-sent events) & Streams API." Available: https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events'),
+          numberedItem(6, '', 'MDN Web Docs, "Window.localStorage & Window.sessionStorage." Available: https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage'),
+          numberedItem(7, '', 'MDN Web Docs, "HTML5, CSS3 & ES6+ JavaScript Reference." Available: https://developer.mozilla.org/en-US/docs/Web/JavaScript'),
+          numberedItem(8, '', 'Vaswani, A. et al., "Attention Is All You Need," Advances in Neural Information Processing Systems (NeurIPS), 2017.'),
+
+          // ---------------- 13. APPENDIX – PROJECT DETAILS ----------------
+          chapterHeading('13. Appendix – Project Details'),
+          createStyledTable(
+            ['Field', 'Details'],
+            [
+              ['Project Title', 'NexoAI — Full-Stack Multi-Modal Conversational AI & Diffusion Image Chatbot'],
+              ['Student Name', 'Gaurav'],
+              ['USN', '[Enter Your USN]'],
+              ['Course & Semester', 'Artificial Intelligence (BCS515B) — 5th Semester / 3rd Year'],
+              ['Department', 'Computer Science and Engineering'],
+              ['Guide / Supervisor', 'Dr. Karthika K'],
+              ['Institution', 'Sri Sairam College of Engineering'],
+              ['Primary Technologies', 'HTML5, CSS3, ES6+ JavaScript, Node.js, Express, @google/genai, Sharp, dotenv'],
+              ['AI & Diffusion Models', 'gemini-2.5-flash (fallback: gemini-3.5-flash-lite) & FLUX.1 Diffusion Engine'],
+              ['Automated Test Coverage', '61 Unit & Integration Tests across 12 suites (100% Pass via npm test)'],
+              ['GitHub Repository', 'https://github.com/gitgaurav-web/NexoAi'],
+              ['Date of Submission', '06/12/2026']
+            ],
+            [28, 72]
+          ),
+          figureCaption('Table 6: Appendix – Project summary details')
+        ]
+      }
+    ]
+  });
+
+  const buffer = await Packer.toBuffer(doc);
+  fs.writeFileSync('e:/chatbot/NexoAI_Project_Report_Final.docx', buffer);
+  console.log('Successfully generated NexoAI_Project_Report_Final.docx! Size:', buffer.length, 'bytes');
+  try {
+    fs.writeFileSync('e:/chatbot/NexoAI_College_Project_Report.docx', buffer);
+    console.log('Also updated NexoAI_College_Project_Report.docx');
+  } catch (e) {
+    console.log('Note: NexoAI_College_Project_Report.docx is currently open in another app, so saved to NexoAI_Project_Report_Final.docx');
+  }
+}
+
+buildReport().catch(err => {
+  console.error('Error building Word report:', err);
   process.exit(1);
 });
